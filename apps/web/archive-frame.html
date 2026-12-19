@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="https://emularity-config.ux-b.archive.org/">
+<title>Internet Archive player</title>
+<style>
+html,body{height:100%;margin:0;background:#080911;color:#e9e8ff;font:13px system-ui;overflow:hidden}
+body{display:grid;place-items:center}
+canvas{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain!important;image-rendering:pixelated;outline:none;touch-action:none}
+.emularity-splash-screen{position:absolute;inset:0;overflow:auto;text-align:center;padding:5%;background:#080911}
+.emularity-splash-image{display:none}
+.emularity-splash-title{display:block;color:#7dffe0;margin:10px auto}
+table{width:100%;font-size:11px;overflow-wrap:anywhere}
+#start{position:absolute;inset:0;background:#10111e;color:#7dffe0;font:bold 17px system-ui;border:0;cursor:pointer}
+#start small{display:block;color:#c7c9dc;font:13px system-ui;margin-top:12px}
+</style>
+</head><body>
+<canvas id="canvas" tabindex="0" aria-label="Online game"></canvas>
+<button id="start">▶ &nbsp; Tap to play<small>Internet Archive</small></button>
+<script>
+'use strict'
+// Only load third-party code in an opaque sandbox, never in Quartz's origin.
+const id=location.hash.slice(1)
+const send=state=>parent.postMessage({type:'quartz-archive',state},'*')
+function script(url){
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement('script')
+    s.src=url;s.onload=resolve;s.onerror=reject
+    document.head.append(s)
+  })
+}
+if(window.origin==='null' && parent!==self && /^[A-Za-z0-9_][A-Za-z0-9_().-]{0,199}$/.test(id)){
+  const start=document.getElementById('start')
+  const canvas=document.getElementById('canvas')
+  let loader,muted=false
+  start.disabled=true
+  start.textContent='Connecting to Internet Archive…'
+  Promise.all([
+    script('https://archive.org/services/emularity/engine/browserfs.min.js'),
+    script('https://emularity-config.ux-b.archive.org/loader.js')
+  ]).then(()=>{
+    start.innerHTML='▶ &nbsp; Tap to play<small>Internet Archive</small>'
+    start.disabled=false
+  }).catch(()=>send('failed'))
+  start.onclick=()=>{
+    start.remove()
+    canvas.focus()
+    loader=new IALoader(canvas,id,{before_run:()=>{send('running');if(muted)loader.mute()}})
+    loader.start({hasCustomCSS:true})
+    const status=document.querySelector('.emularity-splash-title')
+    if(status)new MutationObserver((changes,observer)=>{
+      if(/fail|error/i.test(status.textContent)){observer.disconnect();send('failed')}
+    }).observe(status,{childList:true,characterData:true,subtree:true})
+  }
+  window.addEventListener('message',e=>{
+    if(e.source!==parent||e.data?.type!=='pocket-input')return
+    const {key,code,keyCode,down,mute}=e.data
+    if(typeof mute==='boolean'){muted=mute;loader?.setMute(mute);return}
+    if(typeof code!=='string'||!Number.isInteger(keyCode))return
+    const ev=new KeyboardEvent(down?'keydown':'keyup',{key,code,which:keyCode,keyCode,bubbles:true,cancelable:true,location:code.endsWith('Left')?1:0})
+    canvas.dispatchEvent(ev)
+  })
+}else document.body.textContent='Open this player from Quartz.'
+</script></body></html>

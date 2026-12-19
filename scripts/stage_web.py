@@ -8,7 +8,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'apps/web'
 FILES="""
-index.html style.css controls.css library.js classics.js spotlight.js discovery.js discovery-guide.js system.html
+install.js manifest.webmanifest icon-180.png icon-192.png icon-512.png
+archive-frame.html online-pocket.js
+index.html pocket.js pocket.css style.css controls.css library.js classics.js spotlight.js discovery.js discovery-guide.js system.html
 player.js controller-view.js video-gpu.js audio-stream.js n64-audio.js core-session.js core-worker.js gamepad.js player-input.js player-history.js player.css systems.js collection.js public-media.js remote-game.js
 brand.html brand.js pkg/quartz.js pkg/quartz_bg.wasm
 art/orbit-word.png art/orbit.png art/recent.svg art/controls.svg art/quartz.svg
