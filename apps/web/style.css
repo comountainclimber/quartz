@@ -93,6 +93,8 @@ body { background:var(--ink); margin:0; color:var(--text); font:16px/1.5 var(--f
 #quartz footer {margin-top:auto; padding:38px 0;gap:24px;color:var(--dim);font-size:13px}
 #quartz footer button {padding:0;background:none;border:none;font-weight:480;font-size:13px;gap:7px}
 #quartz footer svg {width:17px}
+#quartz footer .repo {gap:4px;color:var(--ice);font-weight:600}
+#quartz footer .repo svg {width:15px;height:15px}
 #quartz #storage {margin-right:auto}
 #quartz .top {padding-top:22px;margin-bottom:24px}
 #quartz #count {display:inline-block;vertical-align:middle;font-size:17px;letter-spacing:normal}
@@ -280,6 +282,11 @@ body:has(#quartz dialog[open]) {overflow:hidden}
  #quartz .inside {padding:20px}
  #quartz .buttons .primary {font-size:15px;padding:0 15px}
  #quartz #storage {margin-right:0}
+}
+@media (max-width:540px) {
+ #quartz footer {display:grid;grid-template-columns:auto auto auto;column-gap:8px}
+ #quartz footer .repo {grid-column:3;justify-self:end}
+ #quartz footer #controller {justify-self:end}
 }
 @media (max-width:365px) {
  #quartz header {gap:8px}
