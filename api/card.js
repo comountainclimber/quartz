@@ -1,6 +1,7 @@
 import {createCanvas,GlobalFonts,loadImage} from '@napi-rs/canvas'
 import {artwork,draw} from '../apps/web/art/posters.js'
 import {lookup} from '../preview/catalog.js'
+import {invite} from '../preview/invite.js'
 
 GlobalFonts.registerFromPath('node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf','Body')
 GlobalFonts.registerFromPath('node_modules/@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.ttf','Heading')
@@ -72,7 +73,13 @@ function lines(ctx,text,width,max){
   return rows
 }
 
-function render(game,image){
+function pill(ctx,x,y,w,h,r){
+  ctx.beginPath()
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r)
+  ctx.closePath()
+}
+
+function render(game,image,room){
   const canvas=createCanvas(1200,630)
   const ctx=canvas.getContext('2d')
   const light=ctx.createRadialGradient(270,244,20,270,244,730)
@@ -104,12 +111,14 @@ function render(game,image){
     size-=4
   }while(true)
   ctx.font='36px Body'
-  const caption=lines(ctx,game.description,width,4)
-  let y=(630-72-title.length*size*1.1-25-caption.length*46)/2
+  const text=room?(room.from||'A friend')+' invites you. Pick up a controller and play together, live in your browser.':game.description
+  const caption=lines(ctx,text,width,room?3:4)
+  const code=room?116:0
+  let y=(630-72-title.length*size*1.1-25-caption.length*46-code)/2
   ctx.textBaseline='top'
   ctx.fillStyle='#7dffe0'
   ctx.font='30px Heading'
-  ctx.fillText('QUARTZ   /   '+game.details.toUpperCase(),x,y,width)
+  ctx.fillText('QUARTZ   /   '+(room?'PLAY WITH FRIENDS · '+(game.system||'').toUpperCase():game.details.toUpperCase()),x,y,width)
   y+=72
   ctx.fillStyle='#ffffff'
   ctx.font=size+'px Heading'
@@ -124,6 +133,29 @@ function render(game,image){
     ctx.fillText(row,x,y,width)
     y+=46
   }
+  if(room){
+    // Room code, big enough to read off a chat preview and type in.
+    y+=30
+    ctx.font='22px Heading'
+    ctx.fillStyle='#7dffe0'
+    const label='ROOM CODE'
+    const labelWidth=ctx.measureText(label).width
+    ctx.font='54px Heading'
+    const spaced=room.code.split('').join(' ')
+    const codeWidth=ctx.measureText(spaced).width
+    const w=Math.max(codeWidth,labelWidth)+72,h=86
+    pill(ctx,x,y,w,h,20)
+    ctx.fillStyle='#7dffe022'
+    ctx.fill()
+    ctx.strokeStyle='#7dffe0'
+    ctx.lineWidth=3
+    ctx.stroke()
+    ctx.fillStyle='#ffffff'
+    ctx.fillText(spaced,x+36,y+22)
+    ctx.font='22px Heading'
+    ctx.fillStyle='#7dffe0'
+    ctx.fillText(label,x+w+22,y+33)
+  }
   return canvas.encode('jpeg',90)
 }
 
@@ -131,7 +163,7 @@ export async function GET(request){
   const game=lookup(request)
   if(!game)return new Response('Unknown game',{status:404})
   const image=await cover(game)
-  const bytes=await render(game,image)
+  const bytes=await render(game,image,invite(request))
   return new Response(bytes,{headers:{
     'Content-Type':'image/jpeg',
     'Cache-Control':'public, max-age=300',
