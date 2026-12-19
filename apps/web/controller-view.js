@@ -41,6 +41,7 @@ function layout(system){
         [31,43,55,86].map(y=>rect(76,y,80,8,4,'#666777')).join('')+
         cross(45,62,.95)+pair(116,74)+rect(162,53,61,33,5,'#d6d6dd')+
         key(2,178,69,'B',red,13)+key(1,207,69,'A',red,13)
+    case 'ARCADE':
     case 'SNES':
       return shell('M49 16H191A45 45 0 1 1 157 90Q120 76 83 90A45 45 0 1 1 49 16Z','#c9c8d7')+
         shoulders(15)+cross(48,61)+at(116,66,pair(0,0),.94)+circle(191,61,36,'#838096')+

@@ -1,7 +1,7 @@
 import release from './public-media.js'
 // Keys are the stable system codes emitted by the Rust adapter.
 export const consoles = {
-  A26:'Atari 2600', NES:'Nintendo Entertainment System', GB:'Game Boy', GBC:'Game Boy Color',
+  ARCADE:'Arcade', A26:'Atari 2600', NES:'Nintendo Entertainment System', GB:'Game Boy', GBC:'Game Boy Color',
   GBA:'Game Boy Advance', SNES:'Super Nintendo', N64:'Nintendo 64', PS1:'PlayStation', DC:'Dreamcast', SMS:'Master System',
   GG:'Game Gear', GENESIS:'Genesis', PCE:'TurboGrafx-16'
 }
@@ -27,7 +27,7 @@ export function controllerProfile(game){
 
 // The 720-frame WASM check found no picture on these revisions.
 // Keep the launcher available. Repeat the check when updating RustyN64.
-const blankAtBoot=new Set([
+export const mupenGames=new Set([
   '5e9d7168e5786ba1bd4b643431ba7100ff3d7a09e558acae15438d426c0f34df', // 1080 Snowboarding
   '60f0117bd8e48f8049a72f5b8bd0957f08282f2b687f0a1fea71f4597dfd4c4a', // Bakuretsu Muteki Bangaioh
   '9ec37fba6890362eba86fb855697a9cff1519275531b172083a1a6a045483583', // Banjo-Tooie
@@ -50,9 +50,14 @@ const blankAtBoot=new Set([
   '9ac5a8049d6c0dce16fd0ac2898fb42fec42455ca8497d3244de215df1e6e096', // Turok 3 - Shadow of Oblivion
   'fc561fce443010b114cc8ea41226772b7b2a2d33055be163fad91ac9c3b096cb', // WWF No Mercy
 ])
+export const dspGames=new Set([
+  '03d0127f5de3237e22ad00de0c20763274da7b71142dde693240ac96d10983a3',
+  '2ada8919688087be60a6a48cace8f877add60c45d2e5d09e2442faa55be62a49',
+  '6be49983976564f1fd9eff2f14f5bb41d3a0ff48573e39318088ecce286aca62',
+])
 export function n64Notice(id){
-  return blankAtBoot.has(id)
-    ? 'This game showed a blank screen in our N64 startup test. You can still try it.'
+  return mupenGames.has(id)
+    ? 'Runs with Mupen64Plus-Next. WebGL 2 required.'
     : 'Experimental N64 core. Games may run slowly or stop during boot.'
 }
 
@@ -62,6 +67,7 @@ export function bindings(system) {
   if(system==='DC')return [[1,'A','J'],[2,'B','K'],[8,'Start','Enter'],[512,'X','U'],[1024,'Y','Y'],[2048,'L','I'],[256,'R','L']]
   if(system==='N64')return [[1,'A','J'],[2,'B','K'],[4,'Z','Shift'],[8,'Start','Enter'],
     [256,'C→','L'],[512,'C←','U'],[1024,'C↑','Y'],[2048,'C↓','I'],[4096,'L','Q'],[8192,'R','E']]
+  if(system==='ARCADE')return [[1,'A','J'],[2,'B','K'],[4,'Coin','Shift'],[8,'Start','Enter'],[512,'X','U'],[1024,'Y','Y'],[4096,'L','Q'],[8192,'R','E']]
   if(system==='A26')return [[1,'Fire','J'],[4,'Select','Shift'],[8,'Reset','Enter']]
   const sega=system==='GENESIS', pce=system==='PCE', sms=system==='SMS', numbered=sms||system==='GG'
   const keys=[[1,pce?'I':numbered?'1':'A','J'],[2,pce?'II':numbered?'2':'B','K'],

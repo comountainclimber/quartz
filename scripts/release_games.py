@@ -16,7 +16,7 @@ def compile_index(batches):
                 continue
             if not re.fullmatch('[0-9a-f]{64}',game_id) or game_id not in known:
                 raise ValueError('Unknown catalog record')
-            if not re.fullmatch('nes|a26|gb|gbc|gba|gg|sms|gen|md|sfc|smc|pce|z64|v64|n64|chd',ext):
+            if not re.fullmatch('nes|a26|gb|gbc|gba|gg|sms|gen|md|sfc|smc|pce|z64|v64|n64|chd|zip',ext):
                 raise ValueError('Unrecognized game format')
             chunks=[]
             for i,offset,length in ranges:

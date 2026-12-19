@@ -12,6 +12,20 @@ install.js manifest.webmanifest icon-180.png icon-192.png icon-512.png
 archive-frame.html online-pocket.js
 index.html pocket.js pocket.css style.css controls.css library.js classics.js spotlight.js discovery.js discovery-guide.js system.html
 player.js controller-view.js video-gpu.js audio-stream.js n64-audio.js core-session.js core-worker.js gamepad.js player-input.js player-history.js player.css systems.js collection.js public-media.js remote-game.js
+compat/arcade.html
+compat/dsp.js
+compat/mame2003_plus_libretro.js
+compat/mame2003_plus_libretro.wasm
+compat/mupen64plus_next_libretro.js
+compat/mupen64plus_next_libretro.wasm
+compat/n64.html
+compat/notices/index.txt
+compat/notices/mame.txt
+compat/notices/mupen.txt
+compat/notices/snes9x.txt
+compat/retro.js
+compat/snes9x.js
+compat/snes9x.wasm
 brand.html brand.js pkg/quartz.js pkg/quartz_bg.wasm
 art/orbit-word.png art/orbit.png art/recent.svg art/controls.svg art/quartz.svg
 art/console.svg art/posters.js Orbit.nes Pulse.gb Pulse.gbc

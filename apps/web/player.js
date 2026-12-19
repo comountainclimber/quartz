@@ -3,7 +3,7 @@ import { controllerView } from './controller-view.js'
 import { controls, assignable, keyLabel, padLabel } from './player-input.js'
 import { rewindBuffer } from './player-history.js'
 import { configurePad, consumePad, pollPad } from './gamepad.js'
-import { bindings, consoles, spaceButton } from './systems.js'
+import { dspGames, mupenGames, bindings, consoles, spaceButton } from './systems.js'
 import init, { Console } from './pkg/quartz.js'
 export const ready = init()
 export async function validate(bytes,hint,bios) {
@@ -36,11 +36,14 @@ function capture(canvas) {
 }
 
 let active=false
-export async function play({bytes,title,id,system,bios,iso,onExit}) {
+export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
   if(active) throw new Error('A cartridge is already running.')
   active=true
-  const threaded=['N64','DC','PS1'].includes(system), analog=system==='N64'||system==='DC'
-  const supportsGpu=system==='N64'||system==='PS1'
+  const retro=system==='N64'&&mupenGames.has(id)||system==='ARCADE'
+  const dsp=system==='SNES'&&dspGames.has(id)
+  const saveId=id+(retro?':retro':dsp?':dsp':'')
+  const threaded=retro||['N64','DC','PS1'].includes(system), analog=system==='N64'||system==='DC'
+  const supportsGpu=!retro&&(system==='N64'||system==='PS1')
   let buffered=0,carry=0,queuedN64=null
   const loadStart=performance.now()
   let audio, gain, machine, memory, auto, battery, offline=false
@@ -56,9 +59,15 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
   } catch {audio=null}
   try {
     const [module,rom,saves]=await Promise.all([ready,bytes,
-      Promise.all(['auto','battery',...names].map(s=>access(id+':'+s))).catch(()=>{offline=true;return []})])
+      Promise.all(['auto','battery',...names].map(s=>access(saveId+':'+s))).catch(()=>{offline=true;return []})])
     memory=module.memory
-    machine=threaded ? await (await import('./core-session.js')).coreSession(rom,id,bios,saves[1],iso) : new Console(rom,system,bios)
+    if(retro){
+      if(system==='ARCADE'&&!arcade)throw Error('Missing arcade set')
+      machine=await (await import('./compat/retro.js')).retroSession(rom,arcade,saves[1])
+    }else if(dsp){
+      machine=await (await import('./compat/dsp.js')).dspSession(rom)
+      memory=machine.memory
+    }else machine=threaded ? await (await import('./core-session.js')).coreSession(rom,id,bios,saves[1],iso) : new Console(rom,system,bios)
     system=machine.system()
     ;[auto,battery]=saves
     for(const item of saves.slice(2))slots.push(item instanceof Uint8Array ? {state:item} : item)
@@ -347,6 +356,18 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
     bootStarted=performance.now()
   }
   if(threaded)bootProgress()
+  if(retro){
+    stats.renderer=arcade?'MAME 2003 Plus':'Mupen64Plus-Next'
+    machine.attach(source=>{
+      if(closing||stats.paused)return
+      if(source.width!==canvas.width||source.height!==canvas.height)resize()
+      ctx.drawImage(source,0,0)
+      boot.hidden=true
+      stats.frames++;stats.presented++;frames++
+      counters(performance.now(),memory.buffer.byteLength)
+    })
+  }
+  if(dsp)stats.renderer='Snes9x'
   function submitFrame(request){
     const {count}=request
     request.packed=!!gpu&&system==='N64'&&filter.value==='enhanced'
@@ -427,6 +448,11 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
     }
     input|=padBits
     showInput(input,stick,pad?.axes[0],pad?.axes[1])
+    if(retro){
+      machine.input(input|buffered,stick,pad?.axes[0],pad?.axes[1])
+      buffered=0
+      return
+    }
     if(rewindEnabled&&held.has('KeyR')){
       if(!rewinding){flush();rewinding=true;previousBack=-Infinity}
       if(now-previousBack>=80){
@@ -508,7 +534,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
       const preview=capture(canvas).catch(()=>null)
       previewWrite=previewWrite.then(()=>preview).then(blob=>blob && access(id+':preview',blob)).catch(()=>{})
     }
-    await Promise.all([data && access(id+':auto',data),ram.length && access(id+':battery',ram),previewWrite])
+    await Promise.all([data && access(id+':auto',data),ram.length && access(saveId+':battery',ram),previewWrite])
   }
   async function action(type){
     if(closing)return
@@ -520,6 +546,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
           if(!audio)return
           if(audio.state!=='running'){await audio.resume();gain.gain.value=.65}
           else gain.gain.value=gain.gain.value?0:.65
+          if(retro)machine.volume(gain.gain.value)
           $('[data-act=mute] span').textContent=gain.gain.value?'Sound on':'Muted'
           $('[data-act=mute]').setAttribute('aria-label',gain.gain.value?'Mute sound':'Enable sound')
           $('[data-act=mute]').classList.toggle('muted',!gain.gain.value)

@@ -1,0 +1,14 @@
+Quartz compatibility runtimes
+
+Mupen64Plus-Next, @emulatorjs/core-mupen64plus_next 4.2.3 (GPL v2, see mupen.txt)
+https://github.com/EmulatorJS/mupen64plus-libretro-nx
+MAME 2003 Plus, @emulatorjs/core-mame2003_plus 4.2.3 (noncommercial, see mame.txt)
+https://github.com/EmulatorJS/mame2003-plus-libretro
+Frontend and build scripts for both cores
+https://github.com/EmulatorJS/RetroArch
+https://github.com/EmulatorJS/build
+
+Snes9x (noncommercial, see snes9x.txt)
+https://github.com/snes9xgit/snes9x
+@wasm-gaming/snes9x-wasm 0.3.1 (MIT, loader modified to export an ES module)
+https://github.com/wasm-gaming/snes9x-wasm

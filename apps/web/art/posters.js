@@ -122,7 +122,7 @@ export function posters(container,games){
       const img=new Image()
       img.className='cover box'
       img.alt=''
-      img.loading='lazy'
+      img.loading=canvas.closest('[data-instant]')?'eager':'lazy'
       img.decoding='async'
       img.referrerPolicy='no-referrer'
       img.onerror=()=>{

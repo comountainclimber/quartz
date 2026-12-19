@@ -4,7 +4,7 @@ import { remoteGame } from './remote-game.js'
 // Quartz library. ROMs imported into this origin never leave it.
 import { library_view } from './pkg/quartz.js'
 import { play, validate, ready, screenshot } from './player.js'
-import { controllerProfile, n64Notice, consoles, localFirmware, hasReplacement, spaceButton } from './systems.js'
+import { controllerProfile, dspGames, n64Notice, consoles, localFirmware, hasReplacement, spaceButton } from './systems.js'
 import { machine, related, franchise } from './discovery.js'
 import { connectedPad, pollPad } from './gamepad.js'
 import { lineup, spotlight } from './spotlight.js'
@@ -114,7 +114,7 @@ async function storage() {
     (!db ? '<p>Storage unavailable. Your changes will last only for this session.</p>' :
       pinned ? '<p>Persistent storage is enabled.</p>' : '<p>The browser may clear data to free up space.</p>'+(navigator.storage?.persist?'<button class="primary" id="persist">Request persistent storage</button>':'')))
   if(hasReplacement('PS1')){
-    $('.inside').insertAdjacentHTML('beforeend','<h3>Firmware</h3><p>Quartz uses open-source replacements by default. Select a local BIOS for this session if a game has trouble starting.</p><div class="buttons"><button data-bios="GBA">Choose GBA BIOS</button><button data-bios="PS1">Choose PS1 BIOS</button></div><p><a href="./firmware/gba-license.txt" target="_blank" rel="noopener">GBA BIOS license ↗</a> · <a href="./firmware/ps1-license.txt" target="_blank" rel="noopener">OpenBIOS license ↗</a></p>')
+    $('.inside').insertAdjacentHTML('beforeend','<h3>Firmware</h3><p>Quartz uses open-source replacements by default. Select a local BIOS for this session if a game has trouble starting.</p><div class="buttons"><button data-bios="GBA">Choose GBA BIOS</button><button data-bios="PS1">Choose PS1 BIOS</button></div><p><a href="./firmware/gba-license.txt" target="_blank" rel="noopener">GBA BIOS license ↗</a> · <a href="./firmware/ps1-license.txt" target="_blank" rel="noopener">OpenBIOS license ↗</a> · <a href="./compat/notices/index.txt" target="_blank" rel="noopener">Compatibility cores and licenses ↗</a></p>')
     for(const button of modal.querySelectorAll('[data-bios]'))button.onclick=async()=>{
       try{await localFirmware(button.dataset.bios,true);button.textContent=button.dataset.bios+' BIOS selected'}
       catch(e){button.textContent=e.message}
@@ -174,7 +174,7 @@ function details(game) {
     (game.openBios?'<p class="bios">PlayStation homebrew · Uses local OpenBIOS. No memory cards or save states.</p>':game.system==='PS1'&&hasReplacement('PS1')?'<p class="bios">Experimental PlayStation · OpenBIOS included. Digital controller only. No memory cards or save states.</p>':game.system==='PS1'?'<p class="bios">Experimental PlayStation · Select a local 512 KiB BIOS when prompted. Digital controller only. No memory cards or save states.</p>':'')+
     (game.system==='DC'?'<p class="bios">Experimental Dreamcast · Controller stick or WASD to move. Some games have incomplete graphics or sound. No VMU or save states.</p>':'')+
     (game.system==='GBA'&&!hasReplacement('GBA')?'<p class="bios">Requires a 16 KiB Game Boy Advance BIOS file from your device.</p>':'')+
-    (game.firmware?'<p class="bios">Requires an 8 KiB '+esc(game.firmware)+' firmware file from your device.</p>':'')+
+    (dspGames.has(game.id)?'<p class="bios">Snes9x emulates the cartridge DSP automatically.</p>':game.firmware?'<p class="bios">Requires an 8 KiB '+esc(game.firmware)+' firmware file from your device.</p>':'')+
     (game.controls?'<p class="bios">'+esc(game.controls)+'</p>':'')+
     (game.compatibility?'<p class="bios">'+esc(game.compatibility)+'</p>':'')+
     (game.unavailable?'<p class="unavailable">'+esc(game.unavailable)+'</p>':'')+
@@ -270,10 +270,10 @@ async function launch(game) {
   // must not activate that tile a second time over the new player.
   document.activeElement?.blur()
   try {
-    const kind=['GBA','PS1'].includes(game.system)?game.system:game.firmware
+    const kind=['GBA','PS1'].includes(game.system)?game.system:dspGames.has(game.id)?undefined:game.firmware
     const bios=game.openBios?await media.cartridge(game.openBios):kind?await localFirmware(kind):undefined
     const bytes = game.source==='r2'?downloadGame(game):game.source==='demo'?demos.get(game.id):game.source==='collection'?media.cartridge(game.id).then(data=>game.system==='PS1'?new File([data],game.filename):data):transient.get(game.id)??txn(['roms'],'readonly',s=>s('roms').get(game.id))
-    await play({bytes,iso:/\.iso$/i.test(game.filename),system:game.device==="paddle"?"a26-paddle":game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
+    await play({bytes,arcade:game.arcade,iso:/\.iso$/i.test(game.filename),system:game.device==="paddle"?"a26-paddle":game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
       busy=false
       const p=pref(game)
       update(game,{played:Date.now(), playCount:p.playCount+1,playtime:(p.playtime||0)+activeMs})
@@ -356,8 +356,8 @@ function organize(game){
 function shortcuts(){
   return '<div class="quick">'+[['console','All games',games.size+(games.size===1?' game':' games'),'library'],['recent','Recently played',recent().length+(recent().length===1?' game':' games'),'recent'],['controls','Controls','Keyboard & gamepad','controls']].map(([img,name,sub,to])=>'<button data-go="'+to+'"><img src="./art/'+img+'.svg" alt=""><span>'+name+'<small>'+sub+'</small></span>'+icon('arrow')+'</button>').join('')+'</div>'
 }
-function row(title,items,href){
-  return '<section><div class="row"><h2>'+title+'</h2>'+shuffleButton()+'<a href="#'+href+'">View all '+icon('arrow')+'</a></div><div class="grid shelf">'+grid(items,{view:'shelf'})[2]+'</div></section>'
+function row(title,items,href,instant=false){
+  return '<section'+(instant?' data-instant':'')+'><div class="row"><h2>'+title+'</h2>'+shuffleButton()+'<a href="#'+href+'">View all '+icon('arrow')+'</a></div><div class="grid shelf">'+grid(items,{view:'shelf'})[2]+'</div></section>'
 }
 // Leave the scrolling rail native for touch, trackpads and keyboard navigation.
 // Mouse controls appear only when the rail is wider than its viewport.
@@ -404,8 +404,13 @@ function home() {
     }
   }
   const actions=g=>(g.source==='catalog'?'<button class="primary" data-info="'+g.id+'">'+icon('info')+'Game details</button>':playButton(g,true))+heart(g)+(g.source==='catalog'?'':'<button class="icon" aria-label="Game details" title="Game details" data-info="'+g.id+'">'+icon('info')+'</button>')
-  const originals=all().filter(g=>g.source==='demo')
-  const instant=all().filter(g=>g.source==='r2'&&!g.unavailable&&!g.firmware).sort((a,b)=>a.bytes-b.bytes)
+  // Lead with small cartridges and give each console a turn before repeating.
+  const eligible=all().filter(g=>g.source==='r2'&&!g.unavailable&&!g.firmware&&!g.noArt&&
+    g.title&&g.system&&g.year&&g.genre&&(g.developer||g.publisher)&&g.description?.trim()&&artwork(g.imageSource))
+    .sort((a,b)=>a.bytes-b.bytes)
+  const first=new Map()
+  for(const g of eligible)if(!first.has(g.system))first.set(g.system,g)
+  const instant=[...first.values(),...eligible.filter(g=>g!==first.get(g.system))]
   const carousel='<div class="banner spotlight" role="region" aria-label="Classic games" aria-roledescription="carousel">'+
     '<div class="feature" aria-atomic="true"></div><div class="reel">'+
     '<button data-rotate>'+icon('pause')+'</button><button data-step="-1" aria-label="Previous classic">'+icon('arrow')+'</button>'+
@@ -414,10 +419,27 @@ function home() {
     '<h1><img src="./art/orbit-word.png" alt="Orbit"></h1><p>Dodge meteors and collect stars in a high-speed flight through deep space.</p>'+
     '<div class="buttons">'+actions(game)+'</div></div></div>':'')+
     (latest.length?resumeShelf(latest):'')+systemShelf()+personalShelf()+
-    (picks.length&&catalog.size&&originals.length?row('Play instantly',[...originals,...instant.slice(0,3)],instant.length?'library?tags=Cloud%20library':'library?tags=Quartz'):'')+
+    (instant.length?row('Play instantly',instant.splice(0,6),'library?tags=Cloud%20library',true):'')+
     (featured.length?row('Explore games',featured,'library'):'')+
     '<section><h2>Quick access</h2>'+shortcuts()+'</section>'
   if(picks.length)stopSpotlight=spotlight($('.spotlight'),picks,actions,()=>busy||modal.open)
+  // If an image host returns an error, replace just that game, preserving the
+  // position of the other cards and the current carousel slide.
+  const shelf=main.querySelector('[data-instant]')
+  shelf?.addEventListener('error',event=>{
+    const article=event.target.closest('article')
+    if(!article||!event.target.matches('img.cover'))return
+    const game=games.get(article.querySelector('.tile').dataset.info)
+    game.noArt=true
+    event.target.onerror=null
+    const next=instant.shift()
+    if(next){
+      article.insertAdjacentHTML('afterend',grid([next],{view:'shelf'})[2])
+      posters(article.nextElementSibling,games)
+    }
+    article.remove()
+    if(!shelf.querySelector('article'))shelf.remove()
+  },true)
   posters(main,games)
   for(const frame of main.querySelectorAll('[data-preview]')) restorePreview(frame)
   if(window.ResizeObserver)railControls()
@@ -533,7 +555,8 @@ function bind() {
     if(action.close!==undefined)modal.close()
     if(action.organize)organize(games.get(action.organize))
     if(action.shuffle!==undefined){
-      const pool=view==='home'?all():[...main.querySelectorAll('.results .tile')].map(tile=>lookup(games,tile.dataset.info))
+      const shelf=target.closest('[data-instant]')
+      const pool=shelf?[...shelf.querySelectorAll('.tile')].map(tile=>games.get(tile.dataset.info)):view==='home'?all():[...main.querySelectorAll('.results .tile')].map(tile=>lookup(games,tile.dataset.info))
       const playable=pool.filter(g=>!g.unavailable)
       const choices=playable.length?playable:pool
       if(choices.length)details(choices[Math.floor(Math.random()*choices.length)])
