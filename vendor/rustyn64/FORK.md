@@ -10,6 +10,7 @@
 * The PIF remembers the response positions of configured controller reads. Further SI reads refresh the samples without replaying Pak or EEPROM writes. A replacement frame discards the prior positions. This adds state to PIF serialization. Do not import upstream snapshots.
 * The GoldenEye serials NGEE, NGEP and NGEJ select 4 kbit EEPROM. Quartz persists 512 bytes by game hash. See the [cartridge record](https://www.nesworld.com/n64list-game.php?gameid=31).
 * CI4 and CI8 palette lookups respect the [intensity-alpha palette mode](https://ultra64.ca/files/documentation/online-manuals/man/n64man/gdp/gDPSetTextureLUT.html).
+* `Cartridge::pif_set_controllers_connected` exposes the PIF's connected-controller table so Quartz can report four controllers at boot for shared rooms.
 * Solid rectangles in one- and two-cycle modes blend against the destination when force blending is enabled.
 * Textured rectangles with one or two cycles use the texture sampler, register inputs, combiner, alpha test, forced blending and dithering. Scissor clipping keeps the original texture origin. The separate copy path still supports a subset of formats. Coverage, depth and LOD for rectangles remain incomplete.
 

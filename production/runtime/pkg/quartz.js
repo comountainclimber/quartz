@@ -148,6 +148,18 @@ export class Console {
         }
     }
     /**
+     * Additional controller ports for local or remote players. Port 1 is
+     * the second controller.
+     * @param {number} port
+     * @param {number} buttons
+     * @param {number} x
+     * @param {number} y
+     * @param {number} digital
+     */
+    set_pad(port, buttons, x, y, digital) {
+        wasm.console_set_pad(this.__wbg_ptr, port, buttons, x, y, digital);
+    }
+    /**
      * @param {number} x
      * @param {number} y
      * @param {number} digital

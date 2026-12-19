@@ -159,3 +159,38 @@ body.playing {overflow:hidden; overscroll-behavior:none}
   #player .p-pad {forced-color-adjust:none}
   #player .p-touch button.is-down {outline:3px solid Highlight}
 }
+
+/* Play with friends. The room panel shares the pause menu geometry. */
+#player .p-friends :is(p,.p-room-start,.p-room-live,.p-invite,.p-players,.p-room-status,.p-caption) {grid-column:1/-1;margin:0}
+#player .p-friends p {font-size:13px;color:var(--dim);text-wrap:pretty}
+#player .p-room-start {display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+#player .p-friends input {
+  width:100%;min-width:0;min-height:var(--tap);padding-inline:10px;font:inherit;
+  border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--text);background:var(--raised);
+}
+#player .p-friends input:focus-visible {outline:3px solid var(--focus);outline-offset:2px}
+#player .p-room-live {display:grid;gap:10px}
+#player .p-invite {display:grid;gap:6px;padding:14px;border-radius:var(--radius);background:var(--ink);border:1px solid var(--line)}
+#player .p-code {font-size:34px;line-height:1;font-weight:800;letter-spacing:.22em;color:var(--ice);font-variant-numeric:tabular-nums}
+#player .p-link-row {display:flex;gap:8px;margin-top:6px}
+#player .p-link-row input {flex:1;font-size:12px;color:var(--dim)}
+#player .p-players {list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#player .p-players li {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(44px,auto) auto;gap:8px;align-items:center;min-height:var(--tap)}
+#player .p-players .p-who {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#player .p-players i {font-style:normal;color:var(--ice);font-size:12px;font-weight:650;margin-left:4px}
+#player .p-players .p-ping {font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right}
+#player .p-players select {
+  min-height:var(--tap);padding-inline:8px;font:inherit;border:1px solid var(--line);
+  border-radius:var(--radius-sm);color:var(--text);background:var(--raised);cursor:pointer;
+}
+#player .p-players [data-kick] {color:var(--danger);padding:0 10px}
+#player .p-room-status {color:var(--ice);font-size:13px;min-height:1.4em}
+#player[data-guest] .p-players li {grid-template-columns:minmax(0,1fr) auto}
+#player[data-guest] .p-players li span:last-child {color:var(--dim);font-size:13px}
+#player video {
+  display:block;width:min(100cqw,133.333cqh);aspect-ratio:4/3;height:auto;max-height:100%;max-width:100%;
+  object-fit:fill;image-rendering:pixelated;background:#000;
+}
+#player[data-guest] .p-boot {display:block}
+#player[data-guest]:has(.p-menu:not([hidden])) .p-boot {display:none}
+#player[data-guest][data-slot=""] .p-pressed {color:var(--dim)}

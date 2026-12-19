@@ -10,13 +10,14 @@ use quartz_core_api::{Core, Info, Input, Pixels, System};
 use quartz_core_sega::host::{self, Host, Storage};
 use snes_core::{
     api::{CoprocessorRoms, SnesEmulator},
-    input::SnesInputs,
+    input::{SnesInputDevice, SnesInputs},
 };
 
 trait Cartridge: EmulatorTrait + Sized {
     const SYSTEM: System;
     fn create_game(rom: Vec<u8>, bios: &[u8], storage: &mut Storage) -> Result<Self, String>;
-    fn buttons(bits: u16) -> Self::Inputs;
+    /// `second` is the held state of controller port 2 once a second player exists.
+    fn buttons(bits: u16, second: Option<u16>) -> Self::Inputs;
     fn battery(&self) -> bool;
 }
 macro_rules! pad {
@@ -49,9 +50,12 @@ impl Cartridge for SnesEmulator {
         }
         Self::create(rom, Default::default(), chips, storage).map_err(|e| e.to_string())
     }
-    fn buttons(b: u16) -> SnesInputs {
+    fn buttons(b: u16, second: Option<u16>) -> SnesInputs {
         let mut input = SnesInputs::default();
         pad!(input.p1,b,a:1,b:2,start:8,x:512,y:1024,l:4096,r:8192);
+        if let (Some(b), SnesInputDevice::Controller(p2)) = (second, &mut input.p2) {
+            pad!(*p2,b,a:1,b:2,start:8,x:512,y:1024,l:4096,r:8192);
+        }
         input
     }
     fn battery(&self) -> bool {
@@ -81,7 +85,7 @@ impl Cartridge for PcEngineEmulator {
         };
         Ok(Self::create(rom, cfg, storage))
     }
-    fn buttons(b: u16) -> PceInputs {
+    fn buttons(b: u16, _second: Option<u16>) -> PceInputs {
         let mut input = PceInputs::default();
         pad!(input.p1,b,button1:1,button2:2,run:8);
         input
@@ -119,7 +123,7 @@ impl Cartridge for GameBoyEmulator {
         )
         .map_err(|e| e.to_string())
     }
-    fn buttons(b: u16) -> GameBoyInputs {
+    fn buttons(b: u16, _second: Option<u16>) -> GameBoyInputs {
         let mut input = GameBoyInputs::default();
         pad!(input,b,a:1,b:2,start:8);
         input
@@ -149,7 +153,7 @@ impl Cartridge for GameBoyAdvanceEmulator {
         };
         Self::create(rom, bios.to_vec(), cfg, storage).map_err(|e| e.to_string())
     }
-    fn buttons(b: u16) -> GbaInputs {
+    fn buttons(b: u16, _second: Option<u16>) -> GbaInputs {
         let mut input = GbaInputs::default();
         pad!(input.joypad,b,a:1,b:2,start:8,l:4096,r:8192);
         input
@@ -162,6 +166,7 @@ impl Cartridge for GameBoyAdvanceEmulator {
 struct Session<E> {
     emulator: Box<E>,
     host: Host,
+    pad2: Option<u16>,
     rom: Vec<u8>,
     bios: Vec<u8>,
 }
@@ -177,6 +182,7 @@ impl<E: Cartridge> Session<E> {
         Ok(Self {
             emulator,
             host,
+            pad2: None,
             rom: rom.to_vec(),
             bios: bios.to_vec(),
         })
@@ -197,9 +203,16 @@ impl<E: Cartridge> Core for Session<E> {
             states: true,
         }
     }
+    fn set_pad(&mut self, port: usize, input: Input, _stick: [i8; 2]) {
+        if port == 1 {
+            self.pad2 = Some(input.sanitized());
+        }
+    }
     fn step(&mut self, input: Input) -> Result<(), String> {
-        self.host
-            .frame(&mut *self.emulator, &E::buttons(input.sanitized()))
+        self.host.frame(
+            &mut *self.emulator,
+            &E::buttons(input.sanitized(), self.pad2),
+        )
     }
     fn rgba(&mut self) -> &[u8] {
         &self.host.rgba

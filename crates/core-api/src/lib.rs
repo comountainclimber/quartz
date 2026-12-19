@@ -50,6 +50,9 @@ impl Input {
 pub trait Core: std::any::Any {
     fn info(&self) -> Info;
     fn set_stick(&mut self, _x: i8, _y: i8) {}
+    /// Held input for an additional controller port. Port 0 is the `step`
+    /// input. Cores without that many ports ignore the call.
+    fn set_pad(&mut self, _port: usize, _input: Input, _stick: [i8; 2]) {}
     fn step(&mut self, input: Input) -> Result<(), String>;
     /// Optional packed display memory with stride, rows, bytes per pixel,
     /// control register and a fixed-point (10 fractional bits) source window.

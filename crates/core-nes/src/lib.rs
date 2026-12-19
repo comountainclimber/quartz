@@ -86,6 +86,12 @@ impl Core for Nes {
             states: true,
         }
     }
+    fn set_pad(&mut self, port: usize, input: Input, _stick: [i8; 2]) {
+        if port == 1 {
+            self.0.joypad_mut(Player::Two).buttons =
+                JoypadBtnState::from_bits_retain(input.sanitized() & 0xff);
+        }
+    }
     fn step(&mut self, input: Input) -> Result<(), String> {
         self.0.joypad_mut(Player::One).buttons =
             JoypadBtnState::from_bits_retain(input.sanitized() & 0xff);

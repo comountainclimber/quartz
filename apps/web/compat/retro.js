@@ -54,25 +54,29 @@ export async function retroSession(rom,arcade,battery){
     mod.callbacks.setupCoreSettingFile=file=>write(file,'')
     mod.callMain([path])
     mod.resumeMainLoop()
-    const previous=new Int32Array(24)
-    function set(index,value){
-      if(previous[index]===value)return
-      mod._simulate_input(0,index,value)
-      previous[index]=value
+    const previous=new Int32Array(24*4)
+    function set(port,index,value){
+      if(previous[port*24+index]===value)return
+      mod._simulate_input(port,index,value)
+      previous[port*24+index]=value
     }
     const buttons=arcade?[0,1,2,3,4,5,6,7,null,9,8,null,10,11]:[0,1,12,3,4,5,6,7,20,21,23,22,10,11]
+    function apply(port,bits,stick,x,y){
+      buttons.forEach((index,i)=>{
+        if(index!==null)set(port,index,bits&(1<<i)?(index>=16?32767:1):0)
+      })
+      if(arcade)return
+      const horizontal=stick&64?-1:stick&128?1:x
+      const vertical=stick&16?-1:stick&32?1:y
+      ;[horizontal,-horizontal,vertical,-vertical].forEach((v,i)=>set(port,i+16,v>.15?Math.round(32767*Math.min(1,v)):0))
+    }
     return {
       system:()=>arcade?'ARCADE':'N64',states:()=>false,hz:()=>60,rate:()=>48000,
       width:()=>canvas.width,height:()=>canvas.height,
       attach(callback){display=callback},
-      input(bits,stick,x=0,y=0){
-        buttons.forEach((index,i)=>{
-          if(index!==null)set(index,bits&(1<<i)?(index>=16?32767:1):0)
-        })
-        if(arcade)return
-        const horizontal=stick&64?-1:stick&128?1:x
-        const vertical=stick&16?-1:stick&32?1:y
-        ;[horizontal,-horizontal,vertical,-vertical].forEach((v,i)=>set(i+16,v>.15?Math.round(32767*Math.min(1,v)):0))
+      input(bits,stick,x=0,y=0,pads){
+        apply(0,bits,stick,x,y)
+        pads?.forEach((p,i)=>{if(i<3)apply(i+1,p.b,p.s,p.x,p.y)})
       },
       volume(level){volume=level;syncAudio()},
       pause(value){

@@ -410,6 +410,10 @@ impl Cart {
 
     /// Execute the pending joybus frame (on an SI read), using the four packed
     /// controller port words and the cart's save backend.
+    /// Which controller ports answer joybus queries as a plugged-in pad.
+    pub const fn pif_set_controllers_connected(&mut self, connected: [bool; 4]) {
+        self.pif.set_controllers_connected(connected);
+    }
     pub fn pif_execute(&mut self, controllers: &[u32; 4]) {
         self.pif.execute(controllers, &mut self.save);
     }

@@ -4,6 +4,7 @@ import { controls, assignable, keyLabel, padLabel } from './player-input.js'
 import { rewindBuffer } from './player-history.js'
 import { configurePad, consumePad, pollPad } from './gamepad.js'
 import { dspGames, mupenGames, bindings, consoles, spaceButton } from './systems.js'
+import { friendsSection, bindFriends, ports as controllerPorts } from './friends.js'
 import init, { Console } from './pkg/quartz.js'
 export const ready = init()
 export async function validate(bytes,hint,bios) {
@@ -36,7 +37,7 @@ function capture(canvas) {
 }
 
 let active=false
-export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onExit}) {
+export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,invite,shareable,onExit}) {
   if(active) throw new Error('A cartridge is already running.')
   active=true
   const retro=system==='N64'&&mupenGames.has(id)||system==='ARCADE'
@@ -128,7 +129,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
         <label class="p-jump">Space key
           <select aria-label="Space key for this game">${mapping.filter(([k])=>k!==4&&k!==8).map(([bit,name])=>'<option value="'+bit+'" '+(bit===spaceBit?'selected':'')+'>Button '+name+'</option>').join('')}</select>
         </label>
-        <button data-act="controls">Controls</button>
+        <button data-act="controls">Controls</button><button data-act="friends">Play with friends</button>
         <button data-act="rewind">Rewind 1s</button>
         <label class="p-pref">Display<select id="p-filter">${supportsGpu?'<option value="enhanced">Enhanced 3D</option>':''}<option value="sharp">Sharp pixels</option><option value="smooth">Smooth</option><option value="scan">Scanlines</option></select></label>
         <label class="p-pref">Speed<select id="p-speed"><option value="1">1× Normal</option><option value="2">2× Muted</option></select></label>
@@ -143,7 +144,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
         <p>${analog?'WASD moves the stick. Arrows use the D-pad.':threaded?'Use arrows or WASD to move.':'Hold F for 2× speed.'}${states?' Hold R to rewind.':''} Space follows this game’s shortcut. Esc cancels an assignment.</p>
         <button data-act="defaults">Reset controls</button>
         <button data-act="back">Done</button>
-      </section></div>
+      </section>${friendsSection(system)}</div>
     </div>
     ${bezel}</div>
     <div class="p-bottom">
@@ -161,7 +162,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
   const $=s=>panel.querySelector(s)
   const showInput=controllerView(panel,system,actions)
   showInput()
-  let canvas=$('canvas'),ctx,gpu
+  let canvas=$('canvas'),ctx,gpu,friends=null
   const fallback=reason=>{
     if(reason)console.warn('Quartz GPU fallback',reason)
     gpu?.close()
@@ -170,6 +171,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
     const replacement=canvas.cloneNode(false)
     canvas.replaceWith(replacement)
     canvas=replacement
+    friends?.attachVideo(canvas)
     ctx=canvas.getContext('2d',{alpha:false})
     stats.renderer=panel.dataset.renderer='canvas'
     if(stats.frames)resize()
@@ -265,6 +267,12 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
     if(show)options.querySelector('button').focus()
     else $('[data-act=controls]').focus()
   }
+  function friendsPage(show){
+    editing=null;refreshControls()
+    options.hidden=true;friends.section.hidden=!show;main.hidden=show;menu.scrollTop=0
+    if(show)friends.focus()
+    else $('[data-act=friends]').focus()
+  }
   refreshControls()
   function resize(){
     canvas.width=gpu?1280:machine.width();canvas.height=gpu?960:machine.height()
@@ -296,6 +304,13 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
   const events=new AbortController()
   function listen(el,event,fn){el.addEventListener(event,fn,{signal:events.signal})}
   function message(text){out.textContent=text;out.hidden=false;clearTimeout(timer);timer=setTimeout(()=>out.hidden=true,3800)}
+  friends=bindFriends({panel,listen,message,game:{id,title,shareable},system,slots:controllerPorts(system,retro||dsp),audio,gain,stats})
+  friends.attachVideo(canvas)
+  const neutral={b:0,s:0,x:0,y:0}
+  function applyPads(pads){
+    if(!pads||!machine.set_pad)return
+    pads.forEach((p,i)=>machine.set_pad(i+1,p.b,p.x,p.y,p.s))
+  }
   function sound(pcm){
     if(!audio || !gain.gain.value || audio.state!=='running')return
     const len=pcm?.length??machine.audio_len()
@@ -343,7 +358,8 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
     showInput()
     $('[data-act=pause] span').textContent=value?'Resume   Esc':'Pause   Esc'
     $('[data-act=pause]').setAttribute('aria-label',value?'Resume':'Pause')
-    editing=null;options.hidden=true;main.hidden=false
+    editing=null;options.hidden=true;main.hidden=false;friends.section.hidden=true
+    friends.paused(value)
     badge.hidden=true;fast=false;rewinding=false;stats.fastForward=false
     if(value){
       selectSlot(slot)
@@ -443,7 +459,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
           el.selectedIndex=(el.selectedIndex+el.length+(command==='left'?-1:1))%el.length
           el.dispatchEvent(new Event('change'))
         }else if(command==='confirm')list[index]?.click()
-        else if(command==='back')options.hidden?pause(false):controlsPage(false)
+        else if(command==='back'){if(!friends.section.hidden)friendsPage(false);else if(!options.hidden)controlsPage(false);else pause(false)}
         else if(['up','down','left','right'].includes(command)){
           const reverse=command==='up'||command==='left'
           list[(index+list.length+(reverse?-1:1))%list.length]?.focus()
@@ -463,8 +479,17 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
     }
     input|=padBits
     showInput(input,stick,pad?.axes[0],pad?.axes[1])
+    // With a room open, every controller port is filled from the slot table.
+    let ax=pad?.axes[0]||0,ay=pad?.axes[1]||0,pads=null
+    const shared=friends.ports({b:input,s:stick,x:ax,y:ay})
+    if(shared){
+      const own=shared[0]||neutral
+      input=own.b;stick=own.s;ax=own.x;ay=own.y
+      pads=shared.slice(1).map(p=>p||neutral)
+      stats.ports=shared.map(p=>p?p.b:null)
+    }
     if(retro){
-      machine.input(input|buffered,stick,pad?.axes[0],pad?.axes[1])
+      machine.input(input|buffered,stick,ax,ay,pads)
       buffered=0
       return
     }
@@ -501,7 +526,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
         // Hand it off on worker completion without waiting for another vsync.
         buffered|=input&~0xf0
         stats.dropped+=due-(queuedN64?0:1)
-        queuedN64={input:input|buffered,count:1,keys:stick,x:pad?.axes[0]||0,y:pad?.axes[1]||0}
+        queuedN64={input:input|buffered,count:1,keys:stick,x:ax,y:ay,pads}
         return
       }
       if(machine.busy()){
@@ -513,12 +538,13 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
       input|=buffered;buffered=carry=0
       const count=Math.min(capacity,waiting)
       stats.dropped+=waiting-count
-      submitFrame({input,count,keys:stick,x:pad?.axes[0]||0,y:pad?.axes[1]||0})
+      submitFrame({input,count,keys:stick,x:ax,y:ay,pads})
       return
     }
     input|=buffered;buffered=0
     stats.dropped+=Math.max(0,due-4)
     try{
+      applyPads(pads)
       for(let i=0;i<Math.min(4,due);i++){
         const start=performance.now()
         if(rewindEnabled)try{history.record(input)}catch(e){disableRewind(e)}
@@ -593,7 +619,8 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
           break
         case 'reset':history.clear();machine.reset();if(threaded)bootProgress();pause(false);break
         case 'controls':controlsPage(true);break
-        case 'back':controlsPage(false);break
+        case 'friends':friendsPage(true);break
+        case 'back':if(!friends.section.hidden)friendsPage(false);else controlsPage(false);break
         case 'defaults':
           editing=null
           try{config.reset()}catch{message('Controls will last for this session.')}
@@ -635,7 +662,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
           cancelAnimationFrame(raf);events.abort();clearTimeout(timer)
           if(document.fullscreenElement===panel)await document.exitFullscreen().catch(()=>{})
           for(const url of previews.values())URL.revokeObjectURL(url)
-          history.clear();gpu?.close();stream?.disconnect();stream?.port.close();audio?.close();machine.free();panel.remove()
+          friends.close();history.clear();gpu?.close();stream?.disconnect();stream?.port.close();audio?.close();machine.free();panel.remove()
           document.body.classList.remove('playing');root.inert=false;active=false;prior?.focus();onExit?.(Math.round(playtime));break
       }
     }catch(e){message(String(e))}
@@ -681,6 +708,7 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
       }
       return
     }
+    if(e.code==='Escape'&&!friends.section.hidden){e.preventDefault();friendsPage(false);return}
     if(e.code==='Escape'&&!options.hidden){e.preventDefault();controlsPage(false);return}
     if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!e.repeat)action('pause');return}
     if(stats.paused || (!keys[e.code]&&e.code!=='KeyF'&&e.code!=='KeyR'))return
@@ -697,4 +725,5 @@ export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onEx
   if(offline)message(states?'Save unavailable. Use Export state before exiting.':'Browser storage unavailable.')
   else if(auto)message('Resumed your last session')
   raf=requestAnimationFrame(tick)
+  if(invite){pause(true);friendsPage(true);friends.open()}
 }
