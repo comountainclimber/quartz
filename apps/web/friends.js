@@ -46,13 +46,13 @@ export function bindFriends({panel,listen,message,game,system,slots,audio,gain,s
       <span class="p-ping">${p.host?'':p.ping!=null?p.ping+' ms':'…'}</span>
       ${p.host?'<span></span>':`<button data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button>`}</li>`).join('')
     const guests=state.players.length-1
-    status(guests?guests+(guests===1?' friend connected':' friends connected')+'. Assign controllers above.':'Waiting for friends to join. Keep this game open.')
+    status(guests?guests+(guests===1?' friend connected':' friends connected')+'. Assign controllers above.':'Room is live. Waiting for friends to join.')
     caption.textContent=consoles[system]+' · Room '+state.code+' · '+state.players.length+(state.players.length===1?' player':' players')
     if(stats)stats.players=state.players.length
   }
   function renderPing(state){
     for(const p of state.players){
-      const cell=$(`[data-player="${p.id}"] .p-ping`)
+      const cell=$(`[data-player="${CSS.escape(p.id)}"] .p-ping`)
       if(cell&&!p.host)cell.textContent=p.ping!=null?p.ping+' ms':'…'
     }
   }
@@ -68,7 +68,7 @@ export function bindFriends({panel,listen,message,game,system,slots,audio,gain,s
       room.attachVideo(canvas)
       room.attachAudio(audio,gain)
       room.onchange((state,detail)=>{
-        if(state.error)status(state.error)
+        if(state.error)return status(state.error)
         if(detail==='ping')renderPing(state)
         else renderPlayers(state)
       })

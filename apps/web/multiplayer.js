@@ -35,7 +35,7 @@ export function rememberName(name){try{localStorage.setItem('quartz.name',name)}
 async function mailboxAvailable(){
   try{
     const r=await fetch('./api/room',{cache:'no-store'})
-    return r.ok
+    return r.ok&&(await r.json()).signalling==='mailbox'
   }catch{return false}
 }
 function mailbox(code,me){
@@ -57,7 +57,8 @@ function mailbox(code,me){
     kind:'mailbox',
     send(to,type,payload){
       chain=chain.then(()=>fetch('./api/room',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({code,from:me,to,type,payload})})).catch(()=>{})
+        body:JSON.stringify({code,from:me,to,type,payload})}))
+        .then(r=>r.ok,()=>false)
       return chain
     },
     listen(fn){listener=fn},
@@ -227,7 +228,11 @@ export async function hostRoom({game,system,slots,name}){
       else guest.pc.addIceCandidate(m.payload).catch(()=>{})
     }else if(m.type==='lost'){listener({...state(),error:'Signalling connection lost. New friends cannot join.'})}
   })
-  signal.send('*','open',{game,system})
+  if(await signal.send('*','open',{game,system})===false){
+    signal.close()
+    throw Error('The room service is unavailable. Try again shortly.')
+  }
+  console.debug('Quartz room signalling',signal.kind)
   const pinger=setInterval(()=>{
     for(const guest of guests.values())send(guest,{t:'ping',at:performance.now()})
     signal.idle(true)
@@ -291,6 +296,7 @@ export async function joinRoom({code,name,onState,onStream,onEnd}){
   if(!CODE.test(code))throw Error('Enter a six-character room code.')
   const me=randomId()
   const signal=await signalling(code,me,false)
+  console.debug('Quartz join signalling',signal.kind)
   const pc=new RTCPeerConnection(ICE)
   const control=pc.createDataChannel('control',{ordered:true})
   const input=pc.createDataChannel('input',{ordered:false,maxRetransmits:0})

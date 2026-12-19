@@ -17,11 +17,14 @@ const LOOPBACK=['--allow-loopback-in-peer-connection','--disable-features=WebRtc
   // Google Chrome when it is installed (the production test uses it too); otherwise
   // Playwright's own Chromium, which is what CI and the Docker image provide.
   const browser=await chromium.launch({headless:true,channel:'chrome',args:LOOPBACK}).catch(()=>chromium.launch({headless:true,args:LOOPBACK}))
-  const errors=[]
+  const errors=[],signalling=new Set()
   async function open(name){
     const context=await browser.newContext({viewport:{width:1280,height:860},reducedMotion:'reduce'})
     const p=await context.newPage()
     p.setDefaultTimeout(30000)
+    p.on('console',msg=>{
+      if(msg.text()==='Quartz '+(name==='host'?'room':'join')+' signalling mailbox')signalling.add(name)
+    })
     p.on('pageerror',e=>errors.push(name+': '+e.message))
     await p.route(app+'**',async r=>{
       const url=new URL(r.request().url())
@@ -67,6 +70,7 @@ const LOOPBACK=['--allow-loopback-in-peer-connection','--disable-features=WebRtc
     await row.waitFor()
     assert.equal(await row.locator('select').inputValue(),'2')
     assert.match(await host.locator('#player .p-room-status').innerText(),/1 friend connected/)
+    assert.deepEqual(signalling,new Set(['host','guest']))
     console.log('Both sides list Host as player 1 and Guest as player 2')
 
     // Leave the room page and resume so the canvas streams frames again.

@@ -9,8 +9,9 @@ const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:
 // Upstash-compatible REST pipeline. Vercel's marketplace integration injects
 // KV_REST_API_*; a direct Upstash database injects UPSTASH_REDIS_REST_*.
 export function redisStore(env=process.env){
-  const url=env.KV_REST_API_URL||env.UPSTASH_REDIS_REST_URL
-  const token=env.KV_REST_API_TOKEN||env.UPSTASH_REDIS_REST_TOKEN
+  const kv=env.KV_REST_API_URL&&env.KV_REST_API_TOKEN
+  const url=kv?env.KV_REST_API_URL:env.UPSTASH_REDIS_REST_URL
+  const token=kv?env.KV_REST_API_TOKEN:env.UPSTASH_REDIS_REST_TOKEN
   if(!url||!token)return null
   async function pipeline(commands){
     const r=await fetch(url.replace(/\/$/,'')+'/pipeline',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(commands)})
@@ -25,7 +26,7 @@ export function redisStore(env=process.env){
       return length
     },
     async list(code,after){
-      const [rows]=await pipeline([['LRANGE','room:'+code,String(after),'-1'],['EXPIRE','room:'+code,String(TTL)]])
+      const [rows]=await pipeline([['LRANGE','room:'+code,String(after),String(after+31)],['EXPIRE','room:'+code,String(TTL)]])
       return rows.map(row=>JSON.parse(row))
     }
   }
@@ -54,7 +55,7 @@ export function createHandler(store){
     try{
       const messages=await store.list(code,after)
       return json({messages,next:after+messages.length})
-    }catch(e){return json({error:String(e.message||e)},502)}
+    }catch{return json({error:'Signalling store unavailable'},502)}
   }
   async function POST(request){
     if(!store)return json({error:'unconfigured'},503)
@@ -65,12 +66,12 @@ export function createHandler(store){
       body=JSON.parse(text)
     }catch{return json({error:'Invalid message'},400)}
     const {code,from,to,type,payload}=body||{}
-    if(!CODE.test(code)||typeof from!=='string'||typeof to!=='string'||typeof type!=='string'||from.length>64||to.length>64||type.length>16)
+    if(typeof code!=='string'||!CODE.test(code)||typeof from!=='string'||typeof to!=='string'||typeof type!=='string'||from.length>64||to.length>64||type.length>16)
       return json({error:'Invalid message'},400)
     try{
       const length=await store.push(code,{from,to,type,payload,at:Date.now()})
       return json({ok:true,length})
-    }catch(e){return json({error:String(e.message||e)},502)}
+    }catch{return json({error:'Signalling store unavailable'},502)}
   }
   return {GET,POST}
 }
