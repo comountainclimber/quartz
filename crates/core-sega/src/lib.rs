@@ -152,7 +152,14 @@ impl Sega {
                     SmsGgHardware::MasterSystem
                 };
                 let config = SmsGgEmulatorConfig {
-                    sms_timing_mode: Default::default(),
+                    // California Games II (European release) needs the 50 Hz VDP.
+                    sms_timing_mode: if matches!(system, System::Sms)
+                        && rom.get(0x7ffa..0x8000) == Some(&[0xcd, 0x82, 0x05, 0x71, 0x00, 0x40])
+                    {
+                        jgenesis_common::frontend::TimingMode::Pal
+                    } else {
+                        Default::default()
+                    },
                     sms_model: Default::default(),
                     forced_psg_version: None,
                     sms_aspect_ratio: Default::default(),
@@ -202,7 +209,11 @@ impl Core for Sega {
             } else {
                 "smsgg-core"
             },
-            version: "0.13.1-017516c",
+            version: if matches!(self.system, System::Sms) && self.host.hz < 55.0 {
+                "0.13.1-017516c-pal"
+            } else {
+                "0.13.1-017516c"
+            },
             width: self.host.width,
             height: self.host.height,
             pixels: Pixels::Rgba8,

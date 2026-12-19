@@ -25,6 +25,37 @@ export function controllerProfile(game){
   return {...game,device,controls:controls[device],unavailable:undefined,compatibility:undefined}
 }
 
+// The 720-frame WASM check found no picture on these revisions.
+// Keep the launcher available. Repeat the check when updating RustyN64.
+const blankAtBoot=new Set([
+  '5e9d7168e5786ba1bd4b643431ba7100ff3d7a09e558acae15438d426c0f34df', // 1080 Snowboarding
+  '60f0117bd8e48f8049a72f5b8bd0957f08282f2b687f0a1fea71f4597dfd4c4a', // Bakuretsu Muteki Bangaioh
+  '9ec37fba6890362eba86fb855697a9cff1519275531b172083a1a6a045483583', // Banjo-Tooie
+  'c5b7cf3523de025e3f18e2c8df2deb0eced5613e7c46cb8c6c5a4f22644ead3f', // BattleTanx
+  '88268ce770ff39f2ca839848b842c87866df6c5ddaf775f180b2522c18ff6221', // BattleTanx - Global Assault
+  '7de1a8fb2a9558cfc3d9ad4497df698c1e89cf7095ac1531557df2af40ba8bcf', // Diddy Kong Racing
+  'b6347d9f1f75d38a88d829b4f80b1acf0d93344170a5fbe9546c484dae416ce3', // Donkey Kong 64
+  '2bbfe0cfc6aff7b623ae53673b8f91e9008cc5749fe07920712e0d0f9abe3fc5', // Duck Dodgers Starring Daffy Duck
+  '6e127e592f098a28c92d2032d71c56af1412e5dd189fe792d9238b12a0928c59', // Indiana Jones and the Infernal Machine
+  '159dde164c475976a3e527fbb20978431d4765f2c63019b3530c3aa8772595aa', // Jet Force Gemini
+  'f80cae340efadf5725cd0f75441addb9186be9860267595be2b4a2d317b05f8a', // Killer Instinct Gold
+  'a08cbd6a4f40d15cbd8bcdee644f80cdfb843e06d569d1334bcd49f23262855a', // Mario Party 3
+  '32e3056e854bda2e1d79ce5d050548ffcdef51003aacb0a0fd0328c70eff31b2', // Pilotwings 64
+  '83c4964d513718e99cd3569bc33108308cee983eb24bf057c25b366a9160f92c', // San Francisco Rush 2049
+  'da1a8af84f16ff385271704ca31673b0aa2343f40bc9cd95eac0bdf20676ca27', // Shadow Man
+  '4813551d01d3a3474df3a51f84c31059cd2a9d1eeae7885dda51a88ee6b9f88d', // Star Wars - Rogue Squadron
+  '8d6f85683b630e25385619af37197d48279366f6609bb6edc1201ff24c08b757', // Star Wars Episode I - Racer
+  '5dfbae59e4a3860b740ccbb28f33aad624315e30bfca6d60abd62d12a89e0089', // Turok - Rage Wars
+  'cb62df8e8085fc1828b943723b2cd164aeabbe53b2940314189d4133233dfb86', // Turok 2 - Seeds of Evil
+  '9ac5a8049d6c0dce16fd0ac2898fb42fec42455ca8497d3244de215df1e6e096', // Turok 3 - Shadow of Oblivion
+  'fc561fce443010b114cc8ea41226772b7b2a2d33055be163fad91ac9c3b096cb', // WWF No Mercy
+])
+export function n64Notice(id){
+  return blankAtBoot.has(id)
+    ? 'This game showed a blank screen in our N64 startup test. You can still try it.'
+    : 'Experimental N64 core. Games may run slowly or stop during boot.'
+}
+
 export function bindings(system) {
   if(system==='PS1')return [[1,'Cross','J'],[2,'Circle','K'],[4,'Select','Shift'],[8,'Start','Enter'],
     [512,'Square','U'],[1024,'Triangle','Y'],[4096,'L1','Q'],[8192,'R1','E'],[2048,'L2','I'],[256,'R2','L']]

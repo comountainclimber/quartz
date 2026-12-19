@@ -44,6 +44,8 @@ wasm-bindgen CLI version pinned by Cargo.lock. Fetch the locked dependencies
 and run `sh scripts/build-runtime.sh`. This updates both the local preview and
 the checked-in release WASM and bindings. Commit the runtime and notices with
 the Rust changes. Vercel copies those files without invoking Cargo.
+On a fresh checkout, run `sh scripts/build.sh` before native unit tests.
+It also generates the three original test cartridges from Python source.
 
 With the staged packages available locally, refresh the index of verified
 objects and exercise startup before publishing.
@@ -51,7 +53,7 @@ objects and exercise startup before publishing.
 ```sh
 python3 scripts/release_games.py target/r2-library-v1 target/r2-small-v1 --write
 python3 scripts/production.py
-FRAMES=120 node tests/boot-staged.mjs target/r2-library-v1 target/r2-small-v1
+FRAMES=120 EXTEND_STATIC=720 node tests/boot-staged.mjs target/r2-library-v1 target/r2-small-v1
 ```
 
 After deployment, compare the public files with the release inventory using

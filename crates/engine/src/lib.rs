@@ -52,6 +52,16 @@ impl Engine {
                 Box::new(atari)
             }
             "n64" | "v64" | "z64" => Box::new(quartz_core_n64::Nintendo64::load(rom)?),
+            // Kid Dracula hangs before the first picture with zero-filled RAM.
+            "nes" | ""
+                if rom_hash
+                    == [
+                        218, 57, 129, 86, 39, 33, 219, 152, 219, 179, 6, 204, 185, 210, 43, 73,
+                        206, 95, 59, 231, 95, 106, 155, 230, 41, 41, 142, 242, 63, 41, 223, 55,
+                    ] =>
+            {
+                Box::new(Nes::load_with_ram(rom, true)?)
+            }
             "nes" => Box::new(Nes::load(rom)?),
             "gb" | "gbc" => Box::new(GameBoy::load(rom)?),
             "md" | "gen" | "genesis" | "bin" => Box::new(Sega::load(rom, System::Genesis)?),

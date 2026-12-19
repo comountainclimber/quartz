@@ -4,7 +4,7 @@ import { remoteGame } from './remote-game.js'
 // Quartz library. ROMs imported into this origin never leave it.
 import { library_view } from './pkg/quartz.js'
 import { play, validate, ready, screenshot } from './player.js'
-import { controllerProfile, consoles, localFirmware, hasReplacement, spaceButton } from './systems.js'
+import { controllerProfile, n64Notice, consoles, localFirmware, hasReplacement, spaceButton } from './systems.js'
 import { machine, related, franchise } from './discovery.js'
 import { connectedPad, pollPad } from './gamepad.js'
 import { lineup, spotlight } from './spotlight.js'
@@ -132,7 +132,7 @@ function details(game) {
     (game.historySource?.startsWith('https://')?' <a target="_blank" rel="noopener noreferrer" aria-label="History source" href="'+esc(game.historySource)+'">Source ↗</a>':'')+'</p></section>':''
   dialog(game.title,'<div class="game-detail"><div class="detail">'+art+screen+'</div><div class="info">'+
     '<small class="console-label">'+esc(consoles[game.system])+'</small>'+
-    (game.system==='N64'?'<p class="bios">Experimental N64 core. Games may run slowly or stop during boot. Save states and rewind are unavailable. Use the left stick to move and the right stick for C buttons.</p>':'')+
+    (game.system==='N64'?'<p class="bios">'+esc(n64Notice(game.id))+' Save states and rewind are unavailable. Use the left stick to move and the right stick for C buttons.</p>':'')+
     (game.openBios?'<p class="bios">PlayStation homebrew · Uses local OpenBIOS. No memory cards or save states.</p>':game.system==='PS1'&&hasReplacement('PS1')?'<p class="bios">Experimental PlayStation · OpenBIOS included. Digital controller only. No memory cards or save states.</p>':game.system==='PS1'?'<p class="bios">Experimental PlayStation · Select a local 512 KiB BIOS when prompted. Digital controller only. No memory cards or save states.</p>':'')+
     (game.system==='DC'?'<p class="bios">Experimental Dreamcast · Controller stick or WASD to move. Some games have incomplete graphics or sound. No VMU or save states.</p>':'')+
     (game.system==='GBA'&&!hasReplacement('GBA')?'<p class="bios">Requires a 16 KiB Game Boy Advance BIOS file from your device.</p>':'')+

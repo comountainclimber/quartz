@@ -30,7 +30,7 @@ for(const {id,title,system,device,firmware:chip} of games.map(controllerProfile)
   const colors=new Set()
   let samples=0
   for(let i=0;i<frames;i++){
-    core.step(i>30&&i<40?8:device&&i>50?(i<80?64:128):0)
+    core.step(i>30&&i<40&&system!=='SMS'?8:device&&i>50?(i<80?64:128):0)
     samples+=core.audio_len()
     if(i%10===0)colors.add(createHash('sha256').update(new Uint8Array(memory.buffer,core.video_ptr(),core.width()*core.height()*4)).digest('hex'))
   }

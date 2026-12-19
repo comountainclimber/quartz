@@ -17,3 +17,7 @@ apps/web/Pulse.gb*
 /dist/
 /production-inventory.json
 /.vercel/
+
+/homebrew/Orbit.nes
+/homebrew/Pulse.gb
+/homebrew/Pulse.gbc

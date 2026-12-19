@@ -46,12 +46,19 @@ pub fn check_header(bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 impl Nes {
-    pub fn load(mut rom: &[u8]) -> Result<Self, String> {
+    pub fn load(rom: &[u8]) -> Result<Self, String> {
+        Self::load_with_ram(rom, false)
+    }
+    pub fn load_with_ram(mut rom: &[u8], high: bool) -> Result<Self, String> {
         check_header(rom)?;
         let mut deck = ControlDeck::with_config(
             Config::default()
                 .with_filter(VideoFilter::Pixellate)
-                .with_ram_state(RamState::AllZeros)
+                .with_ram_state(if high {
+                    RamState::AllOnes
+                } else {
+                    RamState::AllZeros
+                })
                 .with_sram_dir(None),
         );
         deck.load_rom("cartridge", &mut rom)
