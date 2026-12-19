@@ -10,6 +10,8 @@ pub struct Nintendo64 {
     size: (u32, u32),
     audio: Vec<f32>,
     stick: [i8; 2],
+    /// Controller ports 2 to 4 in joybus word form.
+    extra: [u32; 3],
     hz: u64,
     position: f64,
     last_sample: f32,
@@ -47,6 +49,12 @@ impl Nintendo64 {
         let mut machine = Machine::new(0);
         machine.reset();
         hle_boot(&mut machine, raw).map_err(|e| format!("N64 boot failed: {e:?}"))?;
+        // Games enumerate controllers once at boot. Report four ports so
+        // friends can join a running game.
+        machine
+            .bus
+            .cart
+            .pif_set_controllers_connected([true; 4]);
         let hz = match Region::from_destination_code(machine.bus.cart.rom_image()[0x3e]) {
             Region::Ntsc => 60,
             Region::Pal => 50,
@@ -58,6 +66,7 @@ impl Nintendo64 {
             size: (320, 240),
             audio: Vec::new(),
             stick: [0; 2],
+            extra: [0; 3],
             position: 0.0,
             last_sample: 0.0,
             dirty: false,
@@ -104,8 +113,14 @@ impl Core for Nintendo64 {
     fn set_stick(&mut self, x: i8, y: i8) {
         self.stick = [x, y]
     }
+    fn set_pad(&mut self, index: usize, input: Input, stick: [i8; 2]) {
+        if (1..4).contains(&index) {
+            self.extra[index - 1] = port(input, stick);
+        }
+    }
     fn step(&mut self, input: Input) -> Result<(), String> {
         self.machine.bus.controllers[0] = port(input, self.stick);
+        self.machine.bus.controllers[1..].copy_from_slice(&self.extra);
         let end = self
             .machine
             .master_ticks()

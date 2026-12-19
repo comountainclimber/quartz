@@ -608,3 +608,11 @@ body:has(#quartz dialog[open]) {overflow:hidden}
  #quartz .original {grid-template-columns:39% minmax(0,1fr);padding:12px;gap:12px}
  #quartz .original .buttons .primary {padding:0 10px}
 }
+/* Joining a friend's room from an invite link. */
+#quartz .join-room {display:grid;gap:14px}
+#quartz .join-room p {color:var(--dim);font-size:15px;text-wrap:pretty}
+#quartz .join-room .console-label {color:var(--ice);font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase}
+#quartz .join-room label {display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--dim)}
+#quartz .join-room input {min-height:var(--tap);padding:0 12px;color:var(--text);background:var(--raised);font-size:16px}
+#quartz .join-room .join-status {min-height:1.5em;color:var(--ice);font-size:14px}
+#quartz [data-friends] {color:var(--ice)}

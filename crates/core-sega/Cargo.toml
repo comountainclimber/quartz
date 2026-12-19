@@ -10,6 +10,7 @@ bincode = "2.0.1"
 bytemuck = "1"
 genesis-core = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
 smsgg-core = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+genesis-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
 smsgg-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
 jgenesis-common = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
 

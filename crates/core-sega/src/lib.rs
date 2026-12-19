@@ -1,6 +1,7 @@
 pub mod host;
 use genesis_components::cartridge::external::ExternalMemory;
-use genesis_core::{GenesisButton, GenesisEmulator, GenesisInputs};
+use genesis_core::{GenesisButton, GenesisEmulator, GenesisInputs, GenesisJoypadState};
+use genesis_config::GenesisController;
 use host::{Host, RATE};
 use jgenesis_common::{
     frontend::{EmulatorTrait, MappableInputs},
@@ -19,6 +20,8 @@ pub struct Sega {
     machine: Machine,
     system: System,
     host: Host,
+    /// Second controller port, present once a second player has pressed anything.
+    pad2: Option<u16>,
     // Upstream accepts battery data during cartridge construction.
     battery_rom: Option<Vec<u8>>,
 }
@@ -67,14 +70,20 @@ fn genesis_battery(rom: &[u8]) -> Result<Vec<u8>, String> {
     })
 }
 
-fn genesis_inputs(input: Input) -> GenesisInputs {
+fn genesis_inputs(input: Input, second: Option<u16>) -> GenesisInputs {
     use GenesisButton::*;
     let mut pad = GenesisInputs::default();
+    if second.is_some() {
+        pad.p2 = GenesisController::SixButton(GenesisJoypadState::default());
+    }
     for (i, b) in [A, B, Mode, Start, Up, Down, Left, Right, C, X, Y, Z]
         .into_iter()
         .enumerate()
     {
         pad.set_field(b, Player::One, input.sanitized() & (1 << i) != 0);
+        if let Some(bits) = second {
+            pad.set_field(b, Player::Two, Input(bits).sanitized() & (1 << i) != 0);
+        }
     }
     pad
 }
@@ -197,6 +206,7 @@ impl Sega {
             system,
             host,
             battery_rom,
+            pad2: None,
         })
     }
 }
@@ -223,9 +233,16 @@ impl Core for Sega {
             states: true,
         }
     }
+    fn set_pad(&mut self, port: usize, input: Input, _stick: [i8; 2]) {
+        if port == 1 {
+            self.pad2 = Some(input.0);
+        }
+    }
     fn step(&mut self, input: Input) -> Result<(), String> {
         match &mut self.machine {
-            Machine::Genesis(e) => self.host.frame(&mut **e, &genesis_inputs(input)),
+            Machine::Genesis(e) => self
+                .host
+                .frame(&mut **e, &genesis_inputs(input, self.pad2)),
             Machine::Eight(e) => self.host.frame(&mut **e, &sms_inputs(input)),
         }
     }

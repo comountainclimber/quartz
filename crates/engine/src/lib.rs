@@ -95,6 +95,9 @@ impl Engine {
     pub fn set_stick(&mut self, x: i8, y: i8) {
         self.core.set_stick(x, y)
     }
+    pub fn set_pad(&mut self, port: usize, input: Input, stick: [i8; 2]) {
+        self.core.set_pad(port, input, stick)
+    }
     pub fn step(&mut self, input: Input) -> Result<bool, String> {
         if self.paused {
             return Ok(false);

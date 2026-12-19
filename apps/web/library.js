@@ -11,6 +11,8 @@ import { connectedPad, pollPad } from './gamepad.js'
 import { lineup, spotlight } from './spotlight.js'
 import { artwork, posters } from './art/posters.js'
 import { classicArt, loadClassics, showClassics, online, onlineDetails, lookup } from './classics.js'
+import { joinGame } from './friends.js'
+import { CODE as ROOM_CODE } from './multiplayer.js'
 
 const $ = selector => document.querySelector('#quartz ' + selector)
 const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
@@ -144,6 +146,10 @@ function playButton(game,primary=false) {
   if(game.unavailable)return '<button class="primary" disabled title="'+esc(game.unavailable)+'">Unavailable</button>'
   return '<button '+(primary?'id="play-game" ':'')+'class="primary" data-play="'+game.id+'">'+icon('play')+(['N64','DC','PS1'].includes(game.system)?'Try '+game.system:'Play game')+'</button>'
 }
+function friendsButton(game) {
+  if(game.source==='catalog'||game.unavailable)return ''
+  return '<button data-friends="'+game.id+'" title="Invite a friend to play this game with you">'+icon('gamepad')+'Play with friends</button>'
+}
 function cover(game) {
   return '<canvas class="cover" data-cover="'+game.id+'" width="480" height="320" aria-hidden="true"></canvas>'
 }
@@ -189,7 +195,7 @@ function details(game) {
     (game.unavailable?'<p class="unavailable">'+esc(game.unavailable)+'</p>':'')+
     (description?'<p>'+esc(description)+reference+'</p>':'')+
     '<dl>'+fields.filter(([,v])=>v).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+
-    '<div class="buttons">'+playButton(game)+heart(game)+collectionAction+(game.source==='local'?'<button class="remove">Remove</button>':'')+'</div>'+context+'</div></div>'+
+    '<div class="buttons">'+playButton(game)+friendsButton(game)+heart(game)+collectionAction+(game.source==='local'?'<button class="remove">Remove</button>':'')+'</div>'+context+'</div></div>'+
     '<details><summary>Edition &amp; sources</summary><p>'+esc(game.filename)+'</p>'+
     (game.homebrew?'<p>'+(game.artSource?'<a target="_blank" rel="noopener noreferrer" href="'+esc(game.artSource)+'">'+esc(game.artCredit)+' ↗</a>':esc(game.artCredit))+' · '+(game.capture?'Captured in Quartz at frame '+game.capture.frame:'Image from the RetroBrews archive')+'</p>':'')+
     (game.source==='demo'||game.homebrew?'<div class="references"><a href="'+esc(artwork(game.imageSource))+'" target="_blank" rel="noopener">Box art ↗</a><a href="'+esc(artwork(game.screenSource))+'" target="_blank" rel="noopener">Screenshot ↗</a></div>':'')+
@@ -275,7 +281,7 @@ function downloadGame(game){
     panel.remove()
   })
 }
-async function launch(game) {
+async function launch(game,invite=false) {
   if(busy) return
   if(game.archive){details(game);modal.querySelector('[data-online]').click();return}
   if(game.unavailable){details(game);return}
@@ -293,7 +299,7 @@ async function launch(game) {
     const kind=['GBA','PS1'].includes(game.system)?game.system:dspGames.has(game.id)?undefined:game.firmware
     const bios=game.openBios?await media.cartridge(game.openBios):kind?await localFirmware(kind):undefined
     const bytes = multiDisc?multiDisc.load(multiDisc.current):game.source==='r2'?downloadGame(game):game.source==='demo'?demos.get(game.id):game.source==='collection'?media.cartridge(game.id).then(data=>game.system==='PS1'?new File([data],game.filename):data):transient.get(game.id)??txn(['roms'],'readonly',s=>s('roms').get(game.id))
-    await play({bytes,multiDisc,arcade:game.arcade,iso:/\.iso$/i.test(game.filename),system:game.device==="paddle"?"a26-paddle":game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
+    await play({bytes,multiDisc,arcade:game.arcade,iso:/\.iso$/i.test(game.filename),system:game.device==="paddle"?"a26-paddle":game.system,bios,title:game.title,id:game.id,invite,shareable:shareable(game),onExit(activeMs) {
       busy=false
       const p=pref(game)
       update(game,{played:Date.now(), playCount:p.playCount+1,playtime:(p.playtime||0)+activeMs})
@@ -640,6 +646,7 @@ function bind() {
       if(['N64','DC','PS1'].includes(game.system)&&!modal.open)details(game)
       else launch(game)
     }
+    if(action.friends)launch(lookup(games,action.friends),true)
     if(action.info)details(lookup(games,action.info))
     if(action.letter){
       letters=action.letter==='All'?'':action.letter;results()
@@ -723,7 +730,14 @@ async function init() {
   }
   for(const game of games.values())game.franchise ||= franchise(game.title)
   bind();route()
-  if(requested!==null){
+  const invite=new URLSearchParams(location.search).get('room')
+  if(invite!==null){
+    const code=String(invite).toUpperCase()
+    const url=new URL(location.href);url.searchParams.delete('room');history.replaceState(history.state,'',url)
+    const game=id?lookup(games,id):null
+    if(ROOM_CODE.test(code))joinGame({code,game:shareable(game)?game:null,dialog,modal,esc,notify,onPlaying(start){busy=start;return ()=>{busy=false;render()}}})
+    else issues.unshift('This invite link is not valid.')
+  }else if(requested!==null){
     const game=lookup(games,id)
     if(direct && window.top===window && game?.source==='r2' && !game.unavailable &&
         (!game.firmware||dspGames.has(id)) && (!['GBA','PS1'].includes(game.system)||hasReplacement(game.system))){

@@ -41,6 +41,12 @@ impl Console {
         let [x, y] = quartz_input::analog_stick(x, y, Input(digital));
         self.0.set_stick(x, y)
     }
+    /// Additional controller ports for local or remote players. Port 1 is
+    /// the second controller.
+    pub fn set_pad(&mut self, port: u8, buttons: u16, x: f32, y: f32, digital: u16) {
+        let stick = quartz_input::analog_stick(x, y, Input(digital));
+        self.0.set_pad(port as usize, Input(buttons), stick)
+    }
     pub fn step(&mut self, buttons: u16) -> Result<bool, String> {
         self.0.step(Input(buttons))
     }

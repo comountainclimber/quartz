@@ -919,6 +919,7 @@ dependencies = [
  "bytemuck",
  "crc",
  "genesis-components",
+ "genesis-config",
  "genesis-core",
  "getrandom",
  "jgenesis-common",

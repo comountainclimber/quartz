@@ -26,6 +26,7 @@ pub struct Optical {
     size: (u32, u32),
     audio: Vec<f32>,
     stick: [i8; 2],
+    pad2: Option<u16>,
 }
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -222,6 +223,7 @@ impl Optical {
                 ps.insert_disc_image(ps_disc(open(), iso)?);
                 ps.reset().map_err(err)?;
                 ps.insert_formatted_memory_card(0);
+                ps.bus.controllers.set_connected(1, true);
                 Machine::Ps(ps)
             }
         };
@@ -233,6 +235,7 @@ impl Optical {
             audio: vec![],
             size: (320, 240),
             stick: [0; 2],
+            pad2: None,
             video: vec![0; 320 * 240 * 4],
         })
     }
@@ -300,6 +303,9 @@ impl Core for Optical {
             }
             Machine::Ps(ps) => {
                 ps.set_input(0, digital(input), 0, 0, 0, 0);
+                if let Some(second) = self.pad2 {
+                    ps.set_input(1, digital(Input(second)), 0, 0, 0, 0);
+                }
                 ps.run_frame().map_err(err)?;
                 self.audio.extend(
                     ps.bus
@@ -324,6 +330,11 @@ impl Core for Optical {
     }
     fn set_stick(&mut self, x: i8, y: i8) {
         self.stick = [x, y]
+    }
+    fn set_pad(&mut self, port: usize, input: Input, _stick: [i8; 2]) {
+        if port == 1 && matches!(self.machine, Machine::Ps(_)) {
+            self.pad2 = Some(input.0);
+        }
     }
     fn reset(&mut self) {
         if let Ok(mut fresh) = Self::load(self.open.clone(), self.iso, &self.bios) {

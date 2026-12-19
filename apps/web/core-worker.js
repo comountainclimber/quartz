@@ -50,6 +50,7 @@ self.onmessage=async ({data})=>{
       machine.enhanced_video(enhanced)
     }
     const start=performance.now()
+    for(const [i,p] of (data.pads||[]).entries())machine.set_pad(i+1,p.b,p.x,p.y,p.s)
     machine.set_stick(data.x,data.y,data.keys)
     const samples=[]
     for(let i=0;i<(data.count||1);i++){
