@@ -539,3 +539,11 @@ body:has(#quartz dialog[open]) {overflow:hidden}
   #quartz .classic-info p {font-size:14px}
   #quartz .classic-player:not(:has(iframe)) .classic-stage {position:sticky;bottom:0}
 }
+
+#quartz .feature[aria-busy=true] {
+  background:linear-gradient(105deg,#0d1020 24%,#272450 80%,#57468d);
+}
+#quartz .feature[aria-busy=true]::before {
+  content:"";position:absolute;inset:0;background:center / 72px no-repeat url('./brand/01d.svg');
+}
+#quartz .feature canvas.scene {image-rendering:pixelated}

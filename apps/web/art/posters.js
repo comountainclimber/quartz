@@ -5,7 +5,13 @@ const palettes = [
   ['1e1643','9f40aa','ff76aa','ffe6ac'],['191c38','397ed2','48dfc1','e5ffce'],
   ['261538','89344d','e9ae4f','fff19a'],['1b1135','3942a7','8c88ee','81ecff']
 ]
-function draw(canvas, game) {
+// Restrict artwork to the pinned public repositories cited by this record.
+export function artwork(source){
+  const match=/^https:\/\/github\.com\/((?:libretro-thumbnails|gbdev|retrobrews)\/[\w.-]+)\/blob\/([0-9a-f]{40})\/([^?#]+\.(?:png|jpe?g|webp))$/i.exec(source||'')
+  return match?'https://raw.githubusercontent.com/'+match[1]+'/'+match[2]+'/'+match[3]:''
+}
+
+export function draw(canvas, game) {
   const c=canvas.getContext('2d')
   let seed=parseInt(game.id.slice(0,8),16)
   const rand=n=>Math.floor(((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)*n)
@@ -111,6 +117,23 @@ export function posters(container,games){
   if(observer && container.tagName==='MAIN')observer.disconnect()
   for(const canvas of container.querySelectorAll('canvas[data-cover]')){
     canvas.game=games.get(canvas.dataset.cover)
+    const path=artwork(canvas.game?.imageSource)
+    if(path&&!canvas.game.cover&&!canvas.game.noArt){
+      const img=new Image()
+      img.className='cover box'
+      img.alt=''
+      img.loading='lazy'
+      img.decoding='async'
+      img.referrerPolicy='no-referrer'
+      img.onerror=()=>{
+        canvas.game.noArt=true
+        img.replaceWith(canvas)
+        draw(canvas,canvas.game)
+      }
+      img.src=path
+      canvas.replaceWith(img)
+      continue
+    }
     if(observer)observer.observe(canvas)
     else draw(canvas,canvas.game)
   }

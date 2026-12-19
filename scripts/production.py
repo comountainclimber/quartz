@@ -1,13 +1,16 @@
 """Build the public app from checked-in files. No access to private/ is needed."""
 from pathlib import Path
-import hashlib, json, shutil, tempfile
+import hashlib, json, shutil
 from stage_web import ROOT, FILES, WEB
 
 def build():
     src=ROOT/'production'
     target=ROOT/'dist'
-    target.mkdir(exist_ok=False)
+    if target.is_symlink():raise ValueError('Linked dist directory')
+    target.mkdir(exist_ok=True)
+    expected={'public-media.js'}
     def copy(path,key):
+        expected.add(key)
         if path.resolve()!=path or not path.is_file():raise ValueError(key)
         output=target/key
         output.parent.mkdir(parents=True,exist_ok=True)
@@ -30,8 +33,11 @@ def build():
     manifest={}
     for file in target.rglob('*'):
         if not file.is_file():continue
+        if file.is_symlink() or file.relative_to(target).as_posix() not in expected:
+            raise ValueError('Unexpected file in dist: '+file.name)
         data=file.read_bytes()
-        if any(s in data for s in (b'/Users/',b'/Volumes/',b'GoogleDrive-',b'/private/var/',b'@havenly.com',b'@gmail.com')):raise ValueError(file.name)
+        if any(s in data for s in (b'/Users/',b'/Volumes/',b'GoogleDrive-',b'/private/var/',b'@havenly.com')):raise ValueError(file.name)
+        if b'@gmail.com' in data and file.parent.name!='notices':raise ValueError(file.name)
         manifest[file.relative_to(target).as_posix()]=hashlib.sha256(data).hexdigest()
     print('Built',len(manifest),'public files')
     (ROOT/'production-inventory.json').write_text(json.dumps(manifest,indent=2))

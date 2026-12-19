@@ -1,3 +1,4 @@
+import { artwork, draw } from './art/posters.js'
 // Exact editions, in an order that alternates systems. Only show matches from
 // the connected catalog. Reading the spotlight never requests a cartridge.
 const classics = [
@@ -24,8 +25,8 @@ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 export function lineup(games){
   const picks=[]
   for(const [system,title,hook] of classics){
-    const game=games.find(g=>g.system===system && g.title===title && g.source==='collection' &&
-      g.screen && !g.firmware && !g.unavailable)
+    const game=games.find(g=>g.system===system && g.title===title && ((g.source==='collection' && g.screen && !g.firmware && !g.unavailable)||
+      g.source==='catalog'||(g.source==='local'&&g.screenSource)))
     if(game)picks.push({game,hook})
   }
   if(!picks.length)return []
@@ -44,18 +45,61 @@ export function spotlight(root,picks,actions,blocked){
   const nav=root.querySelector('.reel')
   const toggle=nav.querySelector('[data-rotate]')
   const two=n=>String(n).padStart(2,'0')
+  // Decode each public image once, beginning with the first visible slide.
+  // During a fast skip retain the previous slide until the requested one is ready.
+  function prepare({game}){
+    const img=new Image()
+    img.referrerPolicy='no-referrer'
+    img.alt=''
+    img.className='scene'
+    if(game.title==='Super Mario World')img.style.objectPosition='50% 30%'
+    if(game.screen){
+      img.onerror=()=>{img.onerror=null;img.src='./_local/cover/'+game.id;img.classList.add('jacket')}
+      img.src='./_local/screen/'+game.id
+      return img
+    }
+    img.fetchPriority=game.id===current?'high':'low'
+    const picture=async()=>{
+      for(const source of [game.screenSource,game.imageSource]){
+        const url=artwork(source)
+        if(!url)continue
+        img.src=url
+        try{
+          await img.decode()
+          if(source===game.imageSource)img.classList.add('jacket')
+          return img
+        }catch{}
+      }
+      const canvas=document.createElement('canvas')
+      canvas.width=480;canvas.height=320;canvas.className='scene'
+      canvas.setAttribute('aria-hidden','true')
+      draw(canvas,game)
+      return canvas
+    }
+    return picture()
+  }
+  const images=[]
+  for(let i=0;i<picks.length;i++){
+    const n=(index+i)%picks.length
+    images[n]=prepare(picks[n])
+  }
+  let revision=0
   function show(delta){
     index=(index+delta+picks.length)%picks.length
+    const ticket=++revision
+    const shot=images[index]
+    if(shot instanceof Promise){
+      if(!frame.firstElementChild)frame.setAttribute('aria-busy','true')
+      shot.then(img=>{
+        if(ticket===revision&&root.isConnected)paint(img)
+      })
+    }else paint(shot)
+  }
+  function paint(shot){
+    frame.removeAttribute('aria-busy')
     const {game,hook}=picks[index]
     current=game.id
     try{sessionStorage.setItem('quartz.spotlight',current)}catch{}
-    const shot=new Image()
-    shot.alt=''
-    shot.className='scene'
-    // The player is high in this particular frame.
-    if(game.title==='Super Mario World')shot.style.objectPosition='50% 30%'
-    shot.onerror=()=>{shot.onerror=null;shot.src='./_local/cover/'+game.id;shot.classList.add('jacket')}
-    shot.src='./_local/screen/'+game.id
     frame.innerHTML='<div class="headline"><div class="metadata"><span>Classic pick</span><b></b><strong></strong></div>'+
       '<h1></h1><p></p><div class="buttons">'+actions(game)+'</div></div>'
     frame.prepend(shot)
@@ -92,5 +136,5 @@ export function spotlight(root,picks,actions,blocked){
     b.onclick=()=>{show(Number(b.dataset.step));schedule()}
   }
   sync()
-  return stop
+  return ()=>{revision++;stop()}
 }

@@ -5,7 +5,7 @@ import { consoles, localFirmware, spaceButton } from './systems.js'
 import { machine, related, franchise } from './discovery.js'
 import { connectedPad, pollPad } from './gamepad.js'
 import { lineup, spotlight } from './spotlight.js'
-import { posters } from './art/posters.js'
+import { artwork, posters } from './art/posters.js'
 import { classicArt, loadClassics, showClassics, online, onlineDetails, lookup } from './classics.js'
 
 const $ = selector => document.querySelector('#quartz ' + selector)
@@ -101,7 +101,7 @@ function cover(game) {
 function details(game) {
   if(game.archive)return onlineDetails(game,{dialog,heart,esc,icon,modal})
   const info = pref(game)
-  const fields = [['Released',game.year],['Developer',game.developer],['Publisher',game.publisher],['Genre',game.genre],['Series',game.franchise],['Region',game.region],
+  const fields = [['Released',game.year],['Developer',game.developer],['Publisher',game.publisher],['Genre',game.genre],['Players',game.players],['Series',game.franchise],['Region',game.region],
     ['Space key','Button '+spaceButton(game.system,game.id)[1]],['Edition',game.tags?.filter(t=>t!==game.region).join(' • ')],['Played',info.played?new Date(info.played).toLocaleDateString()+' · '+info.playCount+' session'+(info.playCount===1?'':'s')+' · '+duration(info.playtime):null]]
   const links=[...(game.sources||[]),game.imageSource,game.screenSource].filter(url=>url?.startsWith('https://'))
     .map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(url===game.imageSource?'Box art':url===game.screenSource?'Screenshot':'Source '+(i+1))+' ↗</a>').join('')
@@ -111,7 +111,8 @@ function details(game) {
   const description=game.description
   const reference=game.reference?' <small class="attribution">'+(game.referenceSource?.startsWith('https://')?
     '<a href="'+esc(game.referenceSource)+'" target="_blank" rel="noopener noreferrer">Via '+esc(game.reference)+' ↗</a>':'Via '+esc(game.reference))+'</small>':''
-  const screen=game.screen?'<img class="game-screen" src="./_local/screen/'+game.id+'" alt="'+esc(game.title)+' screenshot">':''
+  const screenURL=game.screen?'./_local/screen/'+game.id:artwork(game.screenSource)
+  const screen=screenURL?'<img class="game-screen" referrerpolicy="no-referrer" src="'+esc(screenURL)+'" alt="'+esc(game.title)+' screenshot">':''
   const collectionAction='<button class="icon" data-organize="'+game.id+'" aria-label="Manage collections" title="Manage collections">'+icon('folder')+'</button>'
   const suggestions=related(game,all())
   const more=suggestions.length?'<section class="related"><h3>More like this</h3><div>'+suggestions.map(g=>
@@ -126,6 +127,7 @@ function details(game) {
     (game.system==='DC'?'<p class="bios">Experimental Dreamcast · Controller stick or WASD to move. Some games have incomplete graphics or sound. No VMU or save states.</p>':'')+
     (game.system==='GBA'?'<p class="bios">Requires a 16 KiB Game Boy Advance BIOS file from your device.</p>':'')+
     (game.firmware?'<p class="bios">Requires an 8 KiB '+esc(game.firmware)+' firmware file from your device.</p>':'')+
+    (game.compatibility?'<p class="bios">'+esc(game.compatibility)+'</p>':'')+
     (game.unavailable?'<p class="unavailable">'+esc(game.unavailable)+'</p>':'')+
     (description?'<p>'+esc(description)+reference+'</p>':'')+
     '<dl>'+fields.filter(([,v])=>v).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+
@@ -327,7 +329,8 @@ function home() {
       featured.push(candidate);titles.add(candidate.title);genres.add(candidate.genre)
     }
   }
-  const actions=g=>playButton(g,true)+heart(g)+'<button class="icon" aria-label="Game details" title="Game details" data-info="'+g.id+'">'+icon('info')+'</button>'
+  const actions=g=>(g.source==='catalog'?'<button class="primary" data-info="'+g.id+'">'+icon('info')+'Game details</button>':playButton(g,true))+heart(g)+(g.source==='catalog'?'':'<button class="icon" aria-label="Game details" title="Game details" data-info="'+g.id+'">'+icon('info')+'</button>')
+  const originals=all().filter(g=>g.source==='demo')
   const carousel='<div class="banner spotlight" role="region" aria-label="Classic games" aria-roledescription="carousel">'+
     '<div class="feature" aria-atomic="true"></div><div class="reel">'+
     '<button data-rotate>'+icon('pause')+'</button><button data-step="-1" aria-label="Previous classic">'+icon('arrow')+'</button>'+
@@ -336,6 +339,7 @@ function home() {
     '<h1><img src="./art/orbit-word.png" alt="Orbit"></h1><p>Dodge meteors and collect stars in a high-speed flight through deep space.</p>'+
     '<div class="buttons">'+actions(game)+'</div></div></div>':'')+
     (latest.length?resumeShelf(latest):'')+systemShelf()+personalShelf()+
+    (picks.length&&catalog.size&&originals.length?row('Play instantly',originals,'library?tags=Quartz'):'' )+
     (featured.length?row('Explore games',featured,'library'):'')+
     '<section><h2>Quick access</h2>'+shortcuts()+'</section>'
   if(picks.length)stopSpotlight=spotlight($('.spotlight'),picks,actions,()=>busy||modal.open)
@@ -401,7 +405,7 @@ function render() {
       if(id!==renderId)return
       refreshClassics=showClassics({main,rows,games,grid,esc,icon,params:classicParams,pref,details})
       classicParams=null
-    }).catch(()=>{if(id===renderId)main.innerHTML='<div class="empty">Classics unavailable. Check the private preview and reload.</div>'})
+    }).catch(()=>{if(id===renderId)main.innerHTML='<div class="empty">Could not load Classics. Please try again.</div>'})
   }else if(view==='home') home();else library()
 }
 function route() {
@@ -546,7 +550,7 @@ async function init() {
     if(loads[i].status==='rejected')throw loads[i].reason
     const bytes=loads[i].value,id=await hash(bytes)
     demos.set(id,bytes)
-    games.set(id,{id,title:filename.split('.')[0],system,description,year:2026,developer:'Quartz',publisher:'Quartz',genre:'Arcade',filename,source:'demo'})
+    games.set(id,{id,title:filename.split('.')[0],system,description,year:2026,developer:'Quartz',publisher:'Quartz',genre:'Arcade',filename,source:'demo',tags:['Quartz']})
   } catch {issues.push('Could not load '+filename+'.')}
   if(library.status==='rejected')issues.push('Collection unavailable.')
   else for(const g of library.value) if(/^[a-f0-9]{64}$/.test(g.id)&&!games.has(g.id)){

@@ -19,7 +19,7 @@ export async function loadClassics(media,games) {
   loading ||= media.classics().catch(error=>{loading=null;throw error})
   const {local,online:entries} = await loading
   if(catalog)return catalog
-  const rows = local.map(id=>games.get(id)).filter(g=>g && !g.unavailable && g.source==='collection' && !g.tags?.includes('Homebrew'))
+  const rows = local.map(id=>games.get(id)).filter(g=>g && (g.source==='catalog'||g.source==='local'||(g.source==='collection'&&!g.unavailable)) && !g.tags?.includes('Homebrew'))
   for(const g of entries){
     if(!/^[a-f0-9]{64}$/.test(g.id) || !idPattern.test(g.archive) || lookup(games,g.id))continue
     online.set(g.id,{...g,genre:g.genre||undefined,source:'archive',region:'Online'})
@@ -84,7 +84,7 @@ export function showClassics({main,rows,games,grid,esc,icon,params,pref,details}
     '<div class="filters">'+select('format','Game format',[['','All formats'],['Cartridge','Cartridges'],['Arcade','Arcade'],['Computer','Computers'],['Disc','Discs']])+
     select('system','System',[['','All systems'],...systems.map(k=>[k,label(k)])])+
     select('genre','Genre',[['','All genres'],...genres.map(k=>[k,k])])+
-    select('access','Availability',[['','All sources'],['local','Local library'],['online','Online'],['favorites','Favorites']])+
+    select('access','Availability',[['','All sources'],['local','Quartz library'],['online','Online'],['favorites','Favorites']])+
     select('sort','Sort classics',[['popular','Popular online'],['title','Title A–Z'],['old','Oldest first'],['new','Newest first']])+'</div>'+
     '<div class="classic-intro"><small>Online games run here through Internet Archive. Availability and controls vary by game.</small><button class="clear">Clear filters</button></div>'+
     '<div class="results"></div><div class="pages"><button class="prev">Previous</button><span></span><button class="next">Next</button></div></section>'
