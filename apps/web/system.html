@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurora · Quartz design system</title>
+<link rel="icon" href="./brand/01d.svg">
+<link rel="stylesheet" href="./style.css">
+<style>
+#quartz.guide {max-width:1160px}
+#quartz.guide header {border-bottom:1px solid var(--line)}
+#quartz.guide header>a:last-child {font-size:14px;color:var(--dim)}
+#quartz.guide header>a:hover {color:var(--ice)}
+#quartz.guide .lead {display:grid;grid-template-columns:1fr 42%;align-items:center;gap:24px;padding:48px 0 20px}
+#quartz.guide h1 {font-size:clamp(64px,9vw,126px);margin:12px 0 16px;line-height:.98;letter-spacing:-.074em;font-weight:720}
+#quartz.guide h2 {font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;margin-bottom:22px}
+#quartz.guide h3 {font-size:18px;letter-spacing:-.025em;margin:0 0 8px}
+#quartz.guide p {color:var(--dim);font-size:16px;max-width:46ch;line-height:1.62}
+#quartz.guide .lead p {max-width:38ch;font-size:clamp(17px,1.55vw,20px)}
+#quartz.guide .tag {font-size:12px;letter-spacing:.14em;color:var(--ice);text-transform:uppercase;font-weight:670}
+#quartz.guide .print {display:grid;place-items:center;background-color:#121721;background-image:radial-gradient(#292f44 1px,transparent 1.5px);background-size:16px 16px;border-radius:var(--radius-lg);border:1px solid var(--line);padding:32px 0;position:relative}
+#quartz.guide .print img {width:clamp(144px,21vw,256px);image-rendering:pixelated}
+#quartz.guide .print small {position:absolute;bottom:15px;right:18px;font:12px monospace;color:var(--violet)}
+#quartz.guide section {margin-top:48px}
+#quartz.guide .swatches {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+#quartz.guide .color {border-radius:var(--radius);border:1px solid var(--line);height:94px;margin-bottom:10px}
+#quartz.guide .chip {font-weight:600;font-size:15px}
+#quartz.guide code {font:13px ui-monospace,monospace;display:block;color:var(--dim);margin:3px 0}
+#quartz.guide .samples {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#quartz.guide .sheet {display:flex;flex-direction:column;justify-content:space-between;gap:26px;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg)}
+#quartz.guide .display {font-weight:680;font-size:36px;letter-spacing:-1.2px}
+#quartz.guide .buttons {margin:0;flex-wrap:wrap}
+#quartz.guide .buttons a {min-height:var(--tap);border-radius:var(--radius-sm);padding:0 18px;font-weight:640;font-size:15px}
+#quartz.guide .minor {background:var(--raised);border:1px solid var(--line)}
+#quartz.guide .minor:hover {border-color:var(--violet)}
+#quartz.guide .minor svg {stroke:var(--danger);fill:var(--danger)}
+#quartz.guide .sample-logo {display:flex;align-items:center;gap:12px;font-size:32px;font-weight:720;letter-spacing:-1.35px}
+#quartz.guide .sample-logo img {width:32px}
+#quartz.guide .history {border-left:2px solid var(--violet);padding-left:14px}
+#quartz.guide footer a {color:var(--ice)}
+@media(max-width:720px) {
+ #quartz.guide header {padding-bottom:16px}
+ #quartz.guide .lead,#quartz.guide .samples {grid-template-columns:1fr}
+ #quartz.guide .lead {padding:28px 0 0}
+ #quartz.guide .print {padding:12px 0}
+ #quartz.guide .print img {width:160px}
+ #quartz.guide section {margin-top:30px}
+ #quartz.guide .swatches {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #quartz.guide .color {height:64px}
+ #quartz.guide .sheet {padding:22px 18px}
+ #quartz.guide .display {font-size:29px}
+}
+</style>
+<link rel="stylesheet" href="./controls.css">
+</head>
+<body>
+<div id="quartz" class="guide">
+<header><a class="brand" href="./"><img alt="" src="./brand/01d.svg">Quartz</a><a href="./#library">Back to library ↗</a></header>
+<main>
+<div class="lead">
+  <div>
+    <div class="tag">Quartz design system</div>
+    <h1>Aurora</h1>
+    <p>A 32-pixel crystal anchors the library. Mint leads players into a game, violet draws attention to its history, and a dark canvas keeps the artwork in view.</p>
+  </div>
+  <div class="print"><img src="./brand/01d.svg" alt="Faceted mint and violet pixel crystal"><small>01D</small></div>
+</div>
+<section>
+<h2>Palette</h2>
+<div class="swatches">
+  <div class="chip"><div class="color" style="background:var(--ice)"></div>Mint <code>--ice · #7DFFE0</code></div>
+  <div class="chip"><div class="color" style="background:var(--violet)"></div>Violet <code>--violet · #C683FF</code></div>
+  <div class="chip"><div class="color" style="background:var(--focus)"></div>Focus <code>--focus · #97F8DF</code></div>
+  <div class="chip"><div class="color" style="background:var(--danger)"></div>Rose <code>--danger · #FF89A5</code></div>
+  <div class="chip"><div class="color" style="background:var(--ink)"></div>Canvas <code>--ink · #0B0C11</code></div>
+  <div class="chip"><div class="color" style="background:var(--panel)"></div>Surface <code>--panel · #171921</code></div>
+  <div class="chip"><div class="color" style="background:var(--dim)"></div>Secondary text <code>--dim · #ACB1C3</code></div>
+  <div class="chip"><div class="color" style="background:var(--text)"></div>Primary text <code>--text · #F7F8FF</code></div>
+</div>
+</section>
+<section>
+<h2>Library components</h2>
+<div class="samples">
+  <div class="sheet">
+    <div><div class="sample-logo"><img alt="" src="./brand/01d.svg">Quartz</div><code>32 × 32 · 8px clear space</code></div>
+    <div><h3>Identity</h3><p>Keep the emblem on its pixel grid. Leave room between the crystal and the wordmark so each shape reads clearly.</p></div>
+  </div>
+  <div class="sheet">
+    <div><div class="display">Recently played</div><small>Adventure · 1987</small></div>
+    <div><h3>System type</h3><p>Use the native system font. Large headings guide navigation, while quieter labels identify each edition.</p></div>
+  </div>
+  <div class="sheet">
+    <div class="buttons"><a class="primary" href="./#library">Browse games</a><a class="minor" href="./#favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.35 12.1C-1.09 6.72 6.57.05 11.41 5.29l.59.65.59-.65C17.43.05 25.09 6.72 20.65 12.1Z"/></svg>Favorites</a></div>
+    <div><h3>Actions and focus</h3><p>Use the bright raised key for the main action. Secondary keys have a dark face. Tab through the controls to check the focus ring.</p></div>
+  </div>
+  <div class="sheet">
+    <div class="history"><strong>Game history</strong><p>Pulse shares the same course on the original Game Boy and Game Boy Color. The color edition adds separate palettes for hazards and rewards.</p></div>
+    <div><h3>Historical notes</h3><p>Separate background and release details from instructions. Use a slim violet rule and a visible label.</p></div>
+  </div>
+</div>
+</section>
+<section>
+<h2>Hardware shelf</h2>
+<p>A shared 56 × 40 pixel grid keeps the consoles at the same visual scale. In the library, each illustration leads to the games for that system.</p>
+<div class="machines" id="hardware"></div>
+</section>
+<script type="module" src="./discovery-guide.js"></script>
+</main>
+<footer><a href="./brand/01d.svg" download="Quartz-Aurora.svg">Download crystal SVG ↓</a><a href="./brand.html?series=glacier">View crystal studies ↗</a></footer>
+</div>
+</body>
+</html>

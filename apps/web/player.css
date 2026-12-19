@@ -1,0 +1,249 @@
+/* Aurora player. Keep all chrome outside the pixel surface. */
+body.playing {overflow:hidden; overscroll-behavior:none}
+#player {
+  position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column;
+  background:var(--ink); color:var(--text); font:14px/1.4 var(--font);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#player,#player * {box-sizing:border-box}
+#player [hidden] {display:none!important}
+#player :is(.p-top,.p-bottom) {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; padding:12px clamp(12px,2.4vw,40px); color:var(--dim);
+}
+#player .p-top {display:grid; grid-template-columns:1fr minmax(0,2fr) 1fr; border-bottom:1px solid var(--line)}
+#player .p-top strong {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--text); font-size:16px; text-align:center}
+#player .p-top > button {justify-self:start}
+#player .p-top div {display:flex; gap:8px; justify-self:end}
+#player .p-bottom {border-top:1px solid var(--line); font-size:13px}
+#player button {
+  border:1px solid var(--line); border-radius:var(--radius-sm);
+  background:var(--panel); color:var(--text); font:620 14px/1.2 var(--font);
+  min-height:var(--tap); white-space:nowrap; cursor:pointer; padding:0 16px;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+#player button[data-act=pause] {color:var(--ice)}
+#player button[data-act=resume] {background:var(--ice); color:var(--on-ice)}
+@media (hover:hover) {
+  #player button:enabled:hover {border-color:var(--ice); background:var(--raised); color:var(--ice)}
+}
+#player :is(button,select):focus-visible {outline:3px solid var(--focus); outline-offset:2px}
+#player button:disabled {color:var(--dim); cursor:default; border-style:dashed; opacity:.72}
+#player .p-screen {
+  display:grid; place-items:center; position:relative; flex:1; min-height:0;
+  container-type:size; background:#050609;
+}
+#player canvas {image-rendering:pixelated; height:auto; max-height:100%; max-width:100%}
+#player .p-menu {position:absolute; inset:0; display:flex; padding:12px; overflow:auto; background:#050609d9}
+#player .p-menu section {
+  display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr));
+  width:min(380px,100%); margin:auto; padding:24px; border-radius:var(--radius-lg);
+  border:1px solid var(--line); background:var(--panel); box-shadow:0 16px 64px #0006;
+}
+#player .p-menu button {padding:0 8px}
+#player .p-menu :is(h2,small,[data-act=resume],[data-act=exit],[data-act=reset]) {grid-column:1/-1}
+#player .p-jump {
+  grid-column:1/-1; display:flex; align-items:center; justify-content:space-between;
+  gap:8px; font-weight:620; padding-left:8px;
+}
+#player .p-jump select {
+  width:calc(50% - 2px); min-width:0; min-height:var(--tap); padding-inline:8px;
+  font:inherit; border:1px solid var(--line); border-radius:var(--radius-sm);
+  color:var(--text); background:var(--raised); cursor:pointer;
+}
+#player .p-menu h2 {margin:0 0 8px; font-size:32px; line-height:1; letter-spacing:-.04em}
+#player .p-menu small {display:flex; align-items:center; gap:8px; color:var(--ice); font-size:12px; font-weight:650; letter-spacing:.04em}
+#player .p-menu small img {image-rendering:pixelated}
+#player output {
+  position:absolute; bottom:12%; align-self:center; max-width:90%; background:var(--raised); color:var(--text);
+  border:1px solid var(--line); padding:12px 20px; border-radius:var(--radius); pointer-events:none; overflow-wrap:anywhere;
+}
+#player .p-touch {display:none; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+@media (pointer:coarse),(max-width:720px) {
+  #player {--key:clamp(var(--tap),12vw,56px); --side:max(4px,min(3vw,calc((100vw - 288px)/2)))}
+  #player .p-top {display:flex; gap:8px; padding:8px 60px 8px 8px}
+  #player .p-top div {gap:4px}
+  #player .p-top strong {font-size:13px}
+  #player button {padding:0 8px; font-size:13px}
+  #player .p-bottom {order:1; border:none}
+  #player .p-bottom span {display:none}
+  #player .p-touch {
+    display:grid; grid-template-columns:repeat(3,var(--key)) minmax(0,1fr) repeat(3,var(--key));
+    grid-template-rows:repeat(3,var(--key)); gap:4px;
+    padding:12px var(--side) 8px; width:min(100%,560px); margin:0 auto;
+  }
+  #player .p-touch button {padding:0; font-size:18px; background:var(--raised)}
+  /* Assign by input bit so an absent Select, C or shoulder never moves another key. */
+  #player [data-bit="16"] {grid-area:1/2}
+  #player [data-bit="64"] {grid-area:2/1}
+  #player [data-bit="128"] {grid-area:2/3}
+  #player [data-bit="32"] {grid-area:3/2}
+  #player .p-touch :is([data-bit="4"],[data-bit="8"]) {
+    position:absolute; font-size:13px;
+  }
+  #player [data-bit="1"] {grid-area:2/7}
+  #player [data-bit="2"] {grid-area:2/6}
+  #player [data-bit="256"] {grid-area:2/7}
+  #player .p-touch:has([data-bit="256"]) [data-bit="1"] {grid-area:2/5}
+  #player [data-bit="512"] {grid-area:1/7}
+  #player [data-bit="1024"] {grid-area:1/6}
+  #player [data-bit="2048"] {grid-area:1/7}
+  #player .p-touch:has([data-bit="2048"]) [data-bit="512"] {grid-area:1/5}
+  #player [data-bit="4096"] {grid-area:3/6}
+  #player [data-bit="8192"] {grid-area:3/7}
+  #player .p-touch :is([data-bit="1"],[data-bit="2"],[data-bit="256"]) {
+    background:var(--ice); color:var(--on-ice); border-radius:50%;
+  }
+  #player .p-touch :is([data-bit="512"],[data-bit="1024"],[data-bit="2048"]) {
+    background:var(--violet); color:var(--ink); border-radius:50%;
+  }
+  #player .p-touch :is([data-bit="4096"],[data-bit="8192"]) {font-size:14px}
+  #player .p-menu section {padding:16px}
+  #player output {bottom:auto; top:68px}
+}
+@media (max-height:540px) {
+  #player :is(.p-top,.p-bottom) {padding-block:4px}
+  #player .p-menu section {padding:16px; gap:8px}
+  #player .p-menu h2 {font-size:24px; margin:0}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:650px),
+       (max-width:720px) and (orientation:landscape) and (max-height:540px) {
+  #player {--key:clamp(44px,5.7vw,56px); --side:8px}
+  #player .p-screen {margin-inline:calc(3 * var(--key) + 20px)}
+  #player .p-touch {
+    position:absolute; inset-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+    inset-block:0; align-content:center; width:auto; padding-block:0; pointer-events:none;
+  }
+  #player .p-touch button {pointer-events:auto}
+}
+/* Give the pause dialog the whole viewport on short screens. */
+@media (max-height:650px),(pointer:coarse),(max-width:720px) {
+  #player:has(.p-menu:not([hidden])) :is(.p-top,.p-bottom,.p-touch) {display:none}
+  #player:has(.p-menu:not([hidden])) .p-screen {margin:0}
+}
+#player button:enabled:active {background:var(--text); color:var(--ink); box-shadow:inset 0 0 0 3px var(--ink)}
+@media (forced-colors:active) {
+  #player :is(button,select):focus-visible {outline-color:Highlight}
+  #player button:enabled:active {outline:3px solid Highlight; outline-offset:-5px}
+}
+/* Play options */
+#player .p-menu section {width:min(460px,100%); gap:10px}
+#player .p-menu .p-slots {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#player .p-slots button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px; padding:6px 2px; background:var(--ink); white-space:normal; font-size:13px;
+}
+#player .p-slots img {display:block; width:100%; height:60px;object-fit:contain;image-rendering:pixelated}
+#player .p-slots time {font-size:11px;font-weight:500;color:var(--dim)}
+#player .p-menu [aria-pressed=true] {border-color:var(--ice);background:var(--raised);color:var(--ice)}
+#player .p-slots [aria-pressed=true] b::before {content:"✓ "}
+#player .p-controls :is(p,.p-grid) {grid-column:1/-1;margin:0}
+#player .p-controls p {font-size:13px;color:var(--dim)}
+#player .p-grid {display:grid;align-items:center;grid-template-columns:.75fr 1fr 1fr;gap:8px;font-size:13px}
+#player .p-grid button {font-size:13px;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+#player .p-grid b:not(:first-child) {text-align:center}
+#player .p-pref {display:grid;gap:4px;color:var(--dim);font-size:13px}
+#player .p-pref select {
+  width:100%;min-width:0;min-height:var(--tap);padding-inline:8px;
+  font:inherit;border:1px solid var(--line);border-radius:var(--radius-sm);
+  color:var(--text);background:var(--raised);cursor:pointer;
+}
+/* Smooth fractional scaling and lift shadows without changing the captured frame. */
+#player[data-renderer=canvas][data-filter=enhanced] canvas {image-rendering:auto;filter:url("#quartz-n64-tone")}
+#player[data-filter=smooth] canvas {image-rendering:auto}
+#player[data-filter=scan] .p-screen::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 2px,#0004 2px 3px);
+}
+#player .p-menu {z-index:1}
+#player .p-speed,#player output {z-index:2}
+#player .p-speed {
+  position:absolute;top:76px;align-self:center;pointer-events:none;
+  background:#0b0c11e6;border-radius:var(--radius-sm);padding:6px 12px;color:var(--ice);
+}
+@media (max-width:440px) {
+  #player .p-menu section {padding:12px;gap:8px}
+  #player .p-grid {gap:5px}
+  #player .p-grid button {font-size:12px}
+  #player .p-menu .p-pref {min-width:0}
+}
+
+#player .p-boot {position:absolute;top:46%;inset-inline:10%;text-align:center;color:var(--ice);pointer-events:none}
+#player:has(.p-menu:not([hidden])) .p-boot {display:none}
+#player #pad-hints {color:var(--ice)}
+
+@media (max-width:370px) {
+  #player .p-top [data-act=full] {width:44px;display:grid;place-items:center}
+  #player .p-top [data-act=full] span {display:none}
+  #player .p-top [data-act=full]::before {
+    content:"";width:12px;height:12px;border:2px solid currentColor;
+    mask:radial-gradient(circle,transparent 75%,#000 76%);
+  }
+}
+
+/* Live controller. Keep the game surface independent of the input readout. */
+#player .p-bottom {
+  --pad-height:clamp(82px,12vh,118px);
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  padding-block:6px;flex:none;gap:clamp(12px,3vw,48px);
+  background:radial-gradient(ellipse 22% 130% at center,#30285688,transparent),#101119;
+}
+#player .p-bindings {line-height:1.55;text-wrap:pretty}
+#player .p-caption {
+  font-size:11px;letter-spacing:.12em;font-weight:720;text-transform:uppercase;
+  color:#c6c7d9;margin-bottom:5px;
+}
+#player .p-readout {display:flex;align-items:center;justify-content:space-between;gap:16px}
+#player .p-readout>div {min-width:0}
+#player .p-pressed {
+  font-size:16px;font-weight:700;letter-spacing:-.02em;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+#player .p-pressed.is-down {color:var(--ice)}
+#player .p-pad {height:var(--pad-height);aspect-ratio:240/116;pointer-events:none}
+#player .p-pad svg {
+  width:100%;height:100%;display:block;overflow:visible;
+  font-family:var(--font);font-weight:800;text-anchor:middle;
+  filter:drop-shadow(0 4px 4px #01031388);
+}
+#player .pad-cap>:first-child {stroke:#101123;stroke-width:1.5}
+#player .p-pad .is-down .pad-cap>:first-child {
+  fill:var(--ice);stroke:#fff;stroke-width:2.2;
+  filter:drop-shadow(0 0 4px #00ffd9);
+}
+#player .p-pad .is-down :is(text,.pad-cap path:not(:first-child)) {fill:#051923}
+#player .p-touch button.is-down {
+  background:var(--ice);color:var(--on-ice);border:2px solid #fff;
+  box-shadow:0 0 14px #54ffddaa,inset 0 0 0 3px #076f67;
+}
+@media (min-width:721px) and (max-width:1020px) {
+  #player .p-bindings {font-size:12px;line-height:1.35}
+  #player .p-bottom {gap:12px}
+  #player .p-readout {gap:8px}
+  #player .p-readout button {padding:0 10px}
+}
+@media (pointer:coarse),(max-width:720px) {
+  #player .p-bindings,#player .p-readout>div {display:none}
+  #player .p-bottom {
+    --pad-height:clamp(62px,21vw,90px);
+    padding:4px 0 8px;gap:0;grid-template-columns:1fr;
+  }
+  #player .p-pad {justify-self:center}
+  #player .p-readout {position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+  #player .p-readout button {display:grid;place-items:center;width:44px}
+  #player .p-readout button::before {content:"";width:5px;height:15px;border-inline:4px solid currentColor}
+  #player .p-touch :is([data-bit="4"],[data-bit="8"]) {
+    width:clamp(68px,20vw,86px);bottom:calc(clamp(31px,10.5vw,45px) - 14px + env(safe-area-inset-bottom));
+  }
+  #player .p-touch [data-bit="4"] {right:calc(50% + clamp(70px,23vw,108px))}
+  #player .p-touch [data-bit="8"] {left:calc(50% + clamp(70px,23vw,108px))}
+}
+@media (max-height:540px) {
+  #player .p-bottom {--pad-height:56px;padding-block:3px}
+  #player .p-readout {top:calc(4px + env(safe-area-inset-top))}
+  #player .p-touch :is([data-bit="4"],[data-bit="8"]) {bottom:calc(9px + env(safe-area-inset-bottom))}
+}
+@media (forced-colors:active) {
+  #player .p-pad {forced-color-adjust:none}
+  #player .p-touch button.is-down {outline:3px solid Highlight}
+}

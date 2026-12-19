@@ -1,0 +1,95 @@
+/* Aurora keys. Separate the face, bevel and base so a press can depress
+   the key without resizing its hit area or clipping a focus outline. */
+:root {
+  --key-edge:#0b0c16;
+  --key-face:linear-gradient(165deg,#303448,#1e2131 72%);
+  --key-rim:inset 0 1px #ffffff19,inset 0 -1px #06081866;
+  --key-light:color-mix(in srgb,var(--ice),white 36%);
+  --key-dark:color-mix(in srgb,var(--ice),#162756 48%);
+  --key-radius:15px 7px 15px 7px
+}
+#quartz :is([id=import],.buttons button,.empty button,dialog .x,.rail-controls button,.groups button),
+#quartz.guide .buttons a,
+#player :is(.p-top,.p-bottom,.p-menu) button {
+  --base:var(--key-edge);
+  --rim:var(--key-rim);
+  background:var(--key-face);border:1px solid #adb8ed30;border-radius:var(--key-radius);
+  box-shadow:var(--rim),0 3px 0 var(--base),0 5px 12px #0304113b;
+  font-weight:680;letter-spacing:-.015em;
+  transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,color .14s ease
+}
+#quartz :is([id=import],.buttons button,.empty button,dialog .x,.rail-controls button,.groups button):enabled:hover,
+#quartz.guide .buttons a:hover,
+#player :is(.p-top,.p-bottom,.p-menu) button:enabled:hover {
+  border-color:#7dffe080;
+  box-shadow:var(--rim),0 3px 0 var(--base),0 6px 14px #02041855
+}
+#quartz :is(.buttons .icon,dialog .x,.rail-controls button) {border-radius:50%}
+#quartz .buttons button.fav[aria-pressed=true] {color:#ff91ad;background:#401d34;border-color:#ff89a566}
+#quartz #import {border-radius:24px;padding-inline:16px 19px;gap:7px}
+#quartz #import svg {stroke-width:2.5}
+#quartz :is(.row.top,.row) [data-shuffle] {border-radius:24px}
+#quartz .filters select,#player .p-menu select,#quartz :is(.search,#memberships) input:not([type=checkbox]) {
+  border-radius:12px;background-color:#11131e;border-color:#858ab33b;box-shadow:inset 0 2px 3px #03041444
+}
+#quartz .filters select:hover,#player .p-menu select:hover {border-color:#a49ad68c}
+#player .p-menu section {background:linear-gradient(154deg,#22213a,#141520 45%);border-color:#aa99ff38}
+#player .p-menu .p-slots button {border-radius:12px;background:#0c0e18;box-shadow:inset 0 2px 5px #01031366}
+#player .p-menu button[aria-pressed=true] {border-color:var(--ice);color:var(--ice);background:#112c33}
+#player .p-menu .p-grid button {border-radius:9px;font-family:ui-monospace,monospace}
+#player .p-menu :is([data-act=reset],[data-act=defaults],[data-act=export],[data-act=import]) {
+  box-shadow:none;background:transparent;border-color:transparent;color:#d1cbea;font-weight:570
+}
+#player .p-menu button[data-act=exit] {background:#302548;border-color:#c683ff59;color:#eddcff}
+#player .p-top button,#player .p-bottom button {border-radius:24px}
+#player .p-touch button {
+  font-weight:750;border-color:#ffffff35;box-shadow:var(--key-rim),inset 0 -4px #10112852,0 2px #0008
+}
+#quartz .buttons .primary svg {width:17px;height:17px}
+#player .p-menu button[data-act=resume] {font-size:16px;min-height:48px}
+#player .p-menu button[data-act=resume]::before {
+  content:"";display:inline-block;margin-right:10px;border-left:11px solid currentColor;
+  border-block:7px solid transparent;vertical-align:-1px
+}
+#quartz :is([id=import],.buttons button,.empty button,dialog .x,.rail-controls button,.groups button):enabled:active,
+#quartz.guide .buttons a:active,
+#player :is(.p-top,.p-bottom,.p-menu) button:enabled:active,
+#player .p-touch button:enabled:active {
+  transform:translateY(2px);box-shadow:inset 0 2px 4px #05062044,0 1px var(--base,#080916);
+  transition-duration:45ms
+}
+/* Press the face flush with the base. The clear extension keeps the top
+   edge clickable for the full travel, including on touch screens. */
+#quartz button.primary:enabled,#quartz.guide .buttons a.primary,
+#player .p-menu button:is([data-act=resume],[data-act=back]):enabled {
+  --travel:5px;
+  --base:var(--key-dark);
+  --rim:inset 0 1px #ffffff99,inset 0 -1px #0002;
+  position:relative;touch-action:manipulation;
+  border:1px solid var(--key-light);color:var(--on-ice);font-weight:760;
+  background:linear-gradient(128deg,transparent 70%,#ffffff26 70% 79%,transparent 79% 82%,#ffffff29 82%),
+    linear-gradient(160deg,var(--key-light),var(--ice) 60%,color-mix(in srgb,var(--ice),#009cab 25%));
+  box-shadow:var(--rim),0 var(--travel) 0 var(--base),0 8px 22px #20ebc322;
+  transition:transform 105ms ease-out,box-shadow 105ms ease-out,filter 105ms ease-out;
+}
+#quartz button.primary:enabled:hover,#quartz.guide .buttons a.primary:hover,
+#player .p-menu button:is([data-act=resume],[data-act=back]):enabled:hover {
+  color:var(--on-ice);filter:brightness(1.06);
+  box-shadow:var(--rim),0 var(--travel) 0 var(--base),0 8px 24px #20ebc332
+}
+#quartz button.primary:enabled:active,#quartz.guide .buttons a.primary:active,
+#player .p-menu button:is([data-act=resume],[data-act=back]):enabled:active {
+  transform:translateY(var(--travel));filter:brightness(.96);transition-duration:45ms;
+  box-shadow:inset 0 3px 6px #003e4c55,inset 0 1px 2px #012f4666,0 0 0 var(--base),0 1px 5px #03122166
+}
+#quartz button.primary:active::after,#quartz.guide .buttons a.primary:active::after,
+#player .p-menu button:is([data-act=resume],[data-act=back]):active::after {
+  content:"";position:absolute;inset:calc(-1 * var(--travel)) 0 0
+}
+#quartz .buttons button:disabled,#player .p-menu button:disabled {box-shadow:none;opacity:.56;cursor:default}
+@media(prefers-reduced-motion:reduce){
+  #player button,#quartz button,#quartz.guide a {transition:none!important;transform:none!important}
+}
+@media(forced-colors:active){
+  #quartz button,#player button {border:1px solid ButtonText;box-shadow:none}
+}

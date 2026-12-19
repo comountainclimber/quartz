@@ -1,0 +1,5 @@
+{
+  "buildCommand": "python3 scripts/production.py",
+  "outputDirectory": "dist",
+  "git": { "deploymentEnabled": { "**": false, "main": true } }
+}

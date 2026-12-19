@@ -1,0 +1,541 @@
+/* Quartz · Aurora 01D. Shared semantic palette, type and geometry. */
+:root {
+  color-scheme:dark;
+  --ink:#0b0c11;
+  --panel:#171921;
+  --raised:#20232e;
+  --line:#ffffff1a;
+  --text:#f7f8ff;
+  --dim:#acb1c3;
+  --ice:#7dffe0;
+  --violet:#c683ff;
+  --focus:#97f8df;
+  --danger:#ff89a5;
+  --on-ice:#061910;
+  --radius-sm:10px;
+  --radius:14px;
+  --radius-lg:22px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --space:4px;
+  --tap:44px;
+  --transition:160ms ease-out;
+}
+body { background:var(--ink); margin:0; color:var(--text); font:16px/1.5 var(--font); -webkit-font-smoothing:antialiased }
+::selection {background:#7dffe03b}
+#quartz { width:min(89%,1520px); margin:0 auto; min-height:100svh; display:flex; flex-direction:column; }
+#quartz * {box-sizing:border-box}
+#quartz [hidden] {display:none!important}
+#quartz :focus-visible {outline:3px solid var(--focus);outline-offset:4px}
+#quartz :where(button,input,select,a) {font:inherit;color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent}
+#quartz :is(button,select,a){cursor:pointer;transition:transform var(--transition),background var(--transition),color var(--transition),border-color var(--transition)}
+#quartz :where(button,input,select){border:1px solid var(--line);background:var(--panel);border-radius:var(--radius-sm)}
+#quartz :is(button,a),#quartz :where(.buttons,.actions,.row,nav,header,footer,.metadata,.filters,.letters,.search){display:flex;align-items:center;gap:10px}
+#quartz button {justify-content:center;font-size:14px;font-weight:620;min-height:42px;padding:0 17px}
+#quartz button:hover {background:var(--raised)}
+#quartz button:active {transform:scale(.97)}
+#quartz svg {flex-shrink:0;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#quartz header {height:96px;justify-content:space-between;gap:32px}
+#quartz .brand {font-size:28px;letter-spacing:-1.25px;font-weight:730;gap:9px}
+#quartz .brand img {width:32px;height:32px;image-rendering:pixelated}
+#quartz nav {gap:34px;font-size:15px;font-weight:540;height:100%}
+#quartz nav a {position:relative;color:var(--dim);height:100%;gap:9px}
+#quartz nav a:hover,#quartz nav [aria-current=page],#quartz footer :is(a,button):hover {color:white}
+#quartz nav [aria-current=page]::after {content:"";height:3px;background:var(--ice);position:absolute;bottom:18%;inset-inline:6%;border-radius:10px}
+#quartz .actions {gap:15px}
+#quartz .icon {padding:0;width:42px;border-radius:50%}
+#quartz #find {border-color:transparent;background:none;color:#d2d4dc}
+#quartz #find:hover {background:var(--panel)}
+#quartz #find svg {width:22px;height:22px}
+#quartz h1,#quartz h2,#quartz p {margin:0}
+#quartz h1 {font-size:36px;line-height:1.2;letter-spacing:-1.2px}
+#quartz h2 {font-size:clamp(21px,1.85vw,28px);font-weight:680;letter-spacing:-.8px}
+#quartz .banner {position:relative;isolation:isolate;display:flex;align-items:center;min-height:370px;aspect-ratio:2.88;border-radius:var(--radius-lg);overflow:hidden;background:#050919 url('./art/orbit.png') right center/cover no-repeat;image-rendering:pixelated; box-shadow:inset 0 0 0 1px var(--line)}
+#quartz .banner::before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06091887,transparent 60%),linear-gradient(0deg,#02041257,transparent 25%);z-index:-1}
+#quartz .headline {padding:36px 5.5%;width:100%}
+#quartz .metadata {color:#e4dfef;font-size:11px;font-weight:680;letter-spacing:1.65px;gap:11px}
+#quartz .metadata b {width:3px;height:3px;background:#a0aac7;border-radius:50%}
+#quartz .metadata svg {color:var(--ice);width:17px;height:17px}
+#quartz .banner h1 img {display:block;width:clamp(270px,26vw,418px);margin:clamp(22px,2vw,31px) 0 18px -2px}
+#quartz .banner p {color:#d0d6e8;font-size:clamp(16px,1.21vw,20px);line-height:1.55;max-width:21em;text-wrap:balance}
+#quartz .buttons {gap:12px;margin-top:clamp(24px,2.35vw,38px)}
+#quartz .primary {background:var(--ice);color:var(--on-ice);font-size:16px;font-weight:700;min-height:50px;padding:0 27px;letter-spacing:-.2px;border:none}
+#quartz .primary:hover {background:#a0fffa}
+#quartz .primary svg {width:18px;stroke-width:1.3}
+#quartz .buttons .icon {width:50px;min-height:50px;background:#171c31da;border-color:#ffffff35;border-radius:var(--radius-sm)}
+#quartz .buttons .icon:hover {background:#272f50}
+#quartz .buttons .icon svg {width:22px;height:22px}
+#quartz .fav[aria-pressed=true] {color:var(--danger)}
+#quartz .fav[aria-pressed=true] svg {fill:currentColor}
+#quartz section {margin-top:34px}
+#quartz .row, #quartz .quick button {justify-content:space-between}
+#quartz .row a {font-size:14px;gap:3px;color:#ccd0da}
+#quartz .row a:hover {color:var(--ice)}
+#quartz .quick,#quartz .grid {display:grid;gap:clamp(14px,1.55vw,26px);margin-top:18px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#quartz .grid {row-gap:26px}
+#quartz .quick {grid-template-columns:repeat(3,minmax(0,1fr))}
+#quartz .quick button {padding:24px;gap:18px;text-align:left;font-size:17px;border-radius:var(--radius)}
+#quartz .quick img {width:22%;max-width:80px;image-rendering:pixelated}
+#quartz .quick span {flex:1}
+#quartz article {position:relative;--size:34px}
+#quartz article :is(.fav,.launch) {opacity:0;position:absolute;top:10px;right:10px;width:var(--size);min-height:var(--size);background:#090b18cc;border-color:#ffffff38}
+#quartz article .launch {right:auto;left:10px}
+#quartz article :is(.fav,.launch):hover {background:#050611}
+#quartz article:is(:hover,:focus-within) .icon,#quartz article .fav[aria-pressed=true]{opacity:1}
+#quartz article .icon svg {width:17px}
+#quartz .tile {padding:0;background:transparent;border:none;text-align:left;display:block;width:100%;font-size:16px}
+#quartz .cover {display:block;width:100%;aspect-ratio:1.5;border-radius:var(--radius);background-color:#232634;transition:transform .2s;box-shadow:0 3px 8px #0002}
+#quartz .tile:hover .cover {transform:translateY(-3px)}
+#quartz .demo {background:url('./art/orbit.png') right center/cover;display:grid;place-items:center;image-rendering:pixelated}
+#quartz .demo img {width:72%;filter:drop-shadow(0 2px 5px #00163a)}
+#quartz .tile strong {display:block;margin-top:11px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;letter-spacing:-.3px;font-weight:610}
+#quartz small {display:block;color:var(--dim);font-size:14px;font-weight:450}
+#quartz .shelf article:nth-child(6) {display:none}
+#quartz footer {margin-top:auto; padding:38px 0;gap:24px;color:var(--dim);font-size:13px}
+#quartz footer button {padding:0;background:none;border:none;font-weight:480;font-size:13px;gap:7px}
+#quartz footer svg {width:17px}
+#quartz #storage {margin-right:auto}
+#quartz .top {padding-top:22px;margin-bottom:24px}
+#quartz #count {display:inline-block;vertical-align:middle;font-size:17px;letter-spacing:normal}
+#quartz .filters {flex-wrap:wrap}
+#quartz select,#quartz input {font-size:15px;line-height:1.25;height:44px;padding:0 12px}
+#quartz .filters select:last-child {margin-left:auto}
+#quartz .search {position:relative}
+#quartz .search svg {position:absolute;left:14px;color:var(--dim)}
+#quartz .search input {padding-left:42px;min-width:260px}
+#quartz .letters {gap:0;justify-content:space-between;margin:16px 0 21px;overflow:auto;scrollbar-width:thin}
+#quartz .letters button {padding:0 6px;min-height:34px;min-width:32px;flex:1;font-size:14px;background:transparent;border:none;color:#afb2bf;border-radius:7px}
+#quartz .letters button[disabled] {opacity:.27;cursor:default}
+#quartz .letters button:enabled:hover {background:#ffffff12}
+#quartz .letters button[aria-pressed=true] {background:color-mix(in srgb,var(--ice) 13%,transparent);color:var(--ice)}
+#quartz .empty {text-align:center;padding:10vh 0}
+#quartz .empty button {margin:20px auto}
+#quartz dialog {position:fixed;max-width:min(92vw,480px);width:100%;border-radius:var(--radius-lg);border:1px solid #ffffff1c;padding:0;background:var(--panel);color:var(--text);box-shadow:0 24px 64px #0006}
+#quartz dialog::backdrop {background:#03040bcc}
+#quartz .inside {padding:27px}
+#quartz .x {float:right;margin:-6px -6px 10px 12px}
+#quartz .inside h2 {overflow-wrap:anywhere;line-height:1.25;margin-bottom:18px}
+#quartz .inside p {margin:16px 0;color:#c4c6d2}
+#quartz .detail {clear:both}
+#quartz dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center;font-size:14px;margin:20px 0}
+#quartz dt {color:var(--dim)}
+#quartz dd {margin:0;text-align:right;overflow-wrap:anywhere}
+#quartz kbd {display:inline-block;border:1px solid #ffffff30;padding:3px 8px;border-radius:5px;font-size:13px}
+#quartz .remove {margin-left:auto;color:var(--danger)}
+#quartz #toast,#quartz .drop-zone {position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:16px 22px;border-radius:var(--radius-sm);background:#262939;border:1px solid var(--line);max-width:90%;width:max-content;box-shadow:0 6px 30px #0006;z-index:10;overflow-wrap:anywhere}
+#quartz .drop-zone {background:#060b1aeb;inset:20px;width:auto;max-width:none;transform:none;pointer-events:none;display:grid;place-items:center;font-size:22px;border:2px dashed var(--ice)}
+@media(min-width:1550px){#quartz .grid{grid-template-columns:repeat(6,minmax(0,1fr))}#quartz .shelf article:nth-child(6){display:block}}
+@media(max-width:1100px){
+ #quartz {width:92%}
+ #quartz .banner {aspect-ratio:auto;min-height:355px;background-position:66% 50%}
+ #quartz .banner::before {background:linear-gradient(90deg,#060918db,transparent 62%)}
+ #quartz .grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #quartz .shelf article:nth-child(5) {display:none}
+ #quartz .quick button {padding:20px 14px;font-size:15px;gap:12px}
+ #quartz nav {gap:18px}
+}
+@media(max-width:850px){
+ #quartz header {gap:14px}
+ #quartz nav svg {display:none}
+ #quartz .quick {grid-template-columns:1fr}
+ #quartz .quick img {width:52px}
+ #quartz .quick button {padding:13px 18px;font-size:16px}
+ #quartz .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #quartz .shelf article:nth-child(4) {display:none}
+ #quartz .banner {background-position:68% 50%}
+ #quartz .headline {padding-left:4%}
+ #quartz .banner p {max-width:19em}
+ #quartz .actions {gap:4px}
+}
+@media(max-width:720px){
+ #quartz header {height:auto;padding:17px 0 13px;display:grid;grid-template-columns:1fr auto}
+ #quartz .brand {font-size:23px;gap:6px}
+ #quartz .brand img {width:32px;height:32px}
+ #quartz #import {font-size:13px;padding:0 12px;min-height:38px;gap:6px}
+ #quartz nav {grid-row:2;grid-column:span 2;justify-content:space-around;font-size:14px;height:43px}
+ #quartz nav a {gap:6px}
+ #quartz nav svg {display:block;width:17px}
+ #quartz nav [aria-current=page]::after {bottom:0}
+ #quartz .banner {height:440px;align-items:end;background-size:auto 65%;background-position:96% top;border-radius:16px}
+ #quartz .banner::before {background:linear-gradient(to top,#080c21 36%,transparent 70%)}
+ #quartz .headline {padding:0 6% 26px}
+ #quartz .banner h1 img {width:218px;margin:14px 0}
+ #quartz .banner p {font-size:15px;line-height:1.4;max-width:100%;text-wrap:pretty}
+ #quartz .metadata {font-size:10px}
+ #quartz .buttons {margin-top:20px;gap:9px}
+ #quartz .buttons .icon {width:45px;min-height:45px}
+ #quartz .primary {padding:0 17px;min-height:45px;font-size:15px}
+ #quartz .row.top {align-items:start;flex-direction:column;margin-bottom:12px;padding-top:6px;gap:15px}
+ #quartz h1 {font-size:29px}
+ #quartz .search,#quartz .search input {width:100%}
+ #quartz .filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quartz .filters select {width:100%;font-size:14px;max-width:none}
+ #quartz .letters {margin:14px 0}
+ #quartz .letters button {min-width:33px}
+ #quartz .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 12px;margin-top:14px}
+ #quartz .shelf article:nth-child(4) {display:block}
+ #quartz section {margin-top:24px}
+ #quartz .tile {font-size:14px}
+ #quartz .tile strong {margin-top:8px}
+ #quartz small {font-size:12px}
+ #quartz footer {gap:14px}
+ #quartz .inside {padding:20px}
+}
+@media (prefers-reduced-motion:reduce){#quartz * {transition:none!important}}
+#quartz .filters select {max-width:190px}
+#quartz .letters button:focus-visible {outline-offset:-3px}
+#quartz .tile {scroll-margin-block:20px}
+#quartz :focus:not(:focus-visible) {outline:none}
+#quartz.pad :focus {outline:3px solid var(--focus);outline-offset:3px}
+@media(max-width:720px){#quartz .filters select{max-width:none}#quartz footer{flex-wrap:wrap}}
+@media(min-width:721px) and (max-width:940px) {
+ #quartz .banner::before {background:linear-gradient(90deg,#060918e3 8%,#060918a8 38%,transparent 65%)}
+ #quartz .banner p {font-size:15px;max-width:18em;text-shadow:0 1px 4px #07071a}
+}
+@media(max-width:390px){
+ #quartz .inside .buttons {flex-wrap:wrap}
+ #quartz footer{gap:10px}
+}
+
+/* Preserve the complete cover, including wide Famicom boxes. */
+#quartz .grid:has(.box) .cover {aspect-ratio: .71; border-radius:9px}
+#quartz .cover.box {object-fit:contain; background:#161921; image-rendering:auto}
+#quartz .tile img.box {height:auto;box-shadow:0 2px 9px #0004}
+#quartz .grid:has(.box) .demo {background-position:76% center}
+#quartz .tile small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quartz .tile:focus-visible {border-radius:8px}
+#quartz dialog:has(.game-detail .box) {max-width:min(92vw,780px);max-height:88dvh}
+#quartz .game-detail:has(.box){display:grid;grid-template-columns: minmax(0, .89fr) minmax(0, 1.25fr);gap:30px;align-items:start}
+#quartz .detail .box {aspect-ratio:auto;max-height:54vh;width:100%;border-radius:8px}
+#quartz .console-label {color:var(--ice);font-size:12px;font-weight:630}
+#quartz .info {min-width:0}
+#quartz .info p {margin:12px 0;line-height:1.5}
+#quartz .game-detail:not(:has(.box)) .info {padding-top:18px}
+#quartz details {margin-top:22px;border-top:1px solid var(--line);padding-top:14px;overflow-wrap:anywhere;font-size:13px;color:var(--dim)}
+#quartz summary {cursor:pointer}
+#quartz .references {display:flex;flex-wrap:wrap;gap:14px;color:var(--ice)}
+#quartz .references a:hover {text-decoration:underline}
+#quartz .game-detail .buttons {margin-top:16px;flex-wrap:wrap}
+@media(max-width:690px) {
+ #quartz .game-detail:has(.box){display:block}
+ #quartz .detail .box {max-height:31vh;width:auto;max-width:100%;margin:0 auto 18px}
+ #quartz .info p {font-size:15px}
+ #quartz .info dl {margin:12px 0;gap:5px}
+}
+
+/* Shared focus, navigation and collection controls */
+#quartz .brand {font-weight:735;letter-spacing:-1.15px}
+#quartz nav [aria-current=page] svg, #quartz .row a:hover svg {color:var(--ice)}
+#quartz #import {min-height:var(--tap);border-color:#ffffff24}
+#quartz #import:hover {border-color:#7dffe075}
+#quartz #import svg {color:var(--ice)}
+#quartz .metadata b {background:var(--violet)}
+#quartz .buttons .icon:not([aria-pressed=true]):hover {border-color:var(--violet)}
+#quartz .primary {font-weight:685}
+#quartz .tile:hover strong {color:var(--ice)}
+#quartz .quick button:hover {border-color:#ffffff38}
+#quartz .filters {gap:calc(var(--space)*2.5)}
+#quartz .filters #system {color:var(--ice);border-color:#7dffe03d}
+#quartz .filters select {min-width:0}
+#quartz :is(select,input):hover {border-color:#ffffff36}
+#quartz select option {color:var(--text);background:var(--raised)}
+#quartz .letters [aria-pressed=true] {font-weight:680}
+#quartz .letters button[disabled] {opacity:.42}
+#quartz .search input::placeholder {color:var(--dim)}
+#quartz .filters select {text-overflow:ellipsis}
+#quartz main {min-width:0}
+#quartz .info .history {margin:18px 0;padding:0 0 0 14px;border-inline-start:2px solid var(--violet);color:#d0cfdf;font-size:14px;line-height:1.6}
+#quartz .history :is(b,strong,h3,h4) {color:var(--violet);font-size:13px;font-weight:650;margin:0}
+#quartz .history p {margin:4px 0 0}
+#quartz .history a {display:inline;color:var(--violet);text-decoration:underline;text-underline-offset:3px}
+#quartz dialog {max-height:90dvh;overscroll-behavior:contain}
+#quartz dialog .x {border-color:#ffffff26}
+#quartz dialog .primary {padding:0 24px}
+#quartz .inside h2 {padding-right:36px}
+#quartz .game-detail {clear:both}
+#quartz .info :is(dl,p) {overflow-wrap:anywhere}
+#quartz .console-label {letter-spacing:.08em;text-transform:uppercase}
+#quartz .references {row-gap:6px}
+#quartz summary:hover {color:var(--text)}
+#quartz .info p {line-height:1.55}
+#quartz #toast {background:var(--raised);font-size:15px}
+#quartz footer {border-top:1px solid var(--line);padding:20px 0 24px;flex-wrap:wrap}
+#quartz main {padding-bottom:44px}
+#quartz footer a {min-height:36px}
+body:has(#quartz dialog[open]) {overflow:hidden}
+@media (min-width:721px) and (max-width:1100px) {
+ #quartz .filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+ #quartz .filters select {width:100%;max-width:none;padding:0 7px;font-size:14px}
+}
+@media(max-width:720px) {
+ #quartz .filters select:last-child:nth-child(odd) {grid-column:1/-1}
+ #quartz #import {min-height:40px}
+ #quartz .letters button {min-height:40px;min-width:38px}
+ #quartz .banner {background-position:93% top}
+ #quartz .grid {row-gap:24px}
+ #quartz footer {padding:15px 0;column-gap:16px;row-gap:4px;justify-content:space-between}
+ #quartz .tile strong {white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;margin-bottom:3px}
+ #quartz .tile {text-align:left}
+ #quartz .game-detail .buttons {gap:8px}
+ #quartz .inside h2 {padding-right:24px;font-size:21px}
+ #quartz .inside {padding:20px}
+ #quartz .buttons .primary {font-size:15px;padding:0 15px}
+ #quartz #storage {margin-right:0}
+}
+@media (max-width:365px) {
+ #quartz header {gap:8px}
+ #quartz nav {gap:7px}
+ #quartz nav a {font-size:13px;gap:5px}
+ #quartz .brand {letter-spacing:-1px;font-size:21px}
+ #quartz .brand img {width:27px;height:27px}
+ #quartz .headline .metadata {letter-spacing:1px;gap:8px}
+ #quartz .headline .buttons {gap:8px}
+ #quartz .headline .primary {padding:0 13px}
+ #quartz .headline .icon {width:42px}
+}
+@media (forced-colors: active) {
+ #quartz button {border:1px solid ButtonText}
+ #quartz :is(button,a):focus-visible {outline-color:Highlight}
+ #quartz nav [aria-current=page] {text-decoration:underline}
+}
+
+@media (max-width:690px), (max-height:660px) {
+ #quartz .game-detail .info {display:flex;flex-direction:column}
+ #quartz .game-detail .buttons {order:-1;margin:0 0 16px;justify-content:center}
+ #quartz .game-detail .info .console-label {padding-top:8px}
+ #quartz .game-detail .detail .box {max-height:min(28vh,232px)}
+ #quartz .game-detail .detail .cover:not(.box) {max-width:270px;margin:0 auto 12px}
+}
+@media (pointer:coarse), (hover:none) {
+ #quartz article .fav {opacity:1;--size:40px;top:6px;right:6px}
+ #quartz article .launch {display:none}
+ #quartz .letters button {min-width:42px;min-height:44px}
+ #quartz .letters {scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--dim) var(--panel)}
+ #quartz .letters button {scroll-snap-align:start}
+ #quartz dialog summary {min-height:var(--tap)}
+}
+
+/* Discovery · the hardware illustrations use an integer 56 × 40 design grid. */
+#quartz .row [data-shuffle] {margin-left:auto;background:none;border-color:transparent;color:var(--ice);gap:7px;padding:0 12px}
+#quartz .row [data-shuffle]:enabled:hover {background:#7dffe012}
+#quartz .row [data-shuffle]:disabled {opacity:.4;cursor:default}
+#quartz [data-shuffle] svg {width:18px}
+#quartz .machines,#quartz .tracks,#quartz .groups {
+  display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;
+  scrollbar-width:thin;scrollbar-color:#434762 transparent;
+  padding:8px 7px 12px;margin:8px -7px -12px
+}
+#quartz .machines button,#quartz .resume,#quartz .groups button {
+  scroll-snap-align:start;min-width:0;flex:1 0 139px;
+  border-radius:var(--radius);text-align:left;font-size:15px
+}
+#quartz .machines button {
+  --tint:#635d91;flex-basis:142px;flex-direction:column;gap:8px;padding:16px 8px 13px;text-align:center;
+  background:radial-gradient(ellipse at 50% -45%,var(--tint),transparent 74%),var(--panel);
+}
+#quartz .machines [data-value=NES],#quartz .machines [data-value=GG] {--tint:#296b71}
+#quartz .machines [data-value=GB],#quartz .machines [data-value=PCE] {--tint:#627343}
+#quartz .machines [data-value=GBC],#quartz .machines [data-value=SNES] {--tint:#8c4898}
+#quartz .machines [data-value=A26],#quartz .machines [data-value=SMS] {--tint:#8b4f40}
+#quartz .machine {width:84px;height:60px;stroke:none;filter:drop-shadow(0 5px 0 #05062245)}
+#quartz .machines button:hover,#quartz .resume:hover,#quartz .groups button:hover {border-color:#7dffe07a;transform:translateY(-2px)}
+#quartz .machines button:hover {background:radial-gradient(ellipse at 50% -30%,var(--tint),transparent 75%),var(--raised)}
+#quartz .machines span {font-size:14px;letter-spacing:-.18px;line-height:1.4}
+#quartz .machines small {margin-top:2px;font-size:13px}
+#quartz .resume {flex:0 0 max(calc((100% - 28px)/3),285px);justify-content:start;padding:8px 16px 8px 8px;gap:14px}
+#quartz .resume svg {color:var(--ice);margin-left:auto;width:16px}
+#quartz .resume span:last-of-type {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quartz .resume small {margin-top:4px}
+#quartz .frame {display:grid;width:94px;height:75px;flex:none;border-radius:8px;background:var(--ink);overflow:hidden}
+#quartz .frame>img,#quartz .frame .cover {width:100%;height:75px;object-fit:contain;border-radius:0}
+#quartz .frame img:not(.box),#quartz .game-screen {image-rendering:pixelated}
+#quartz .groups button {flex:none;min-height:46px;max-width:96%;overflow-wrap:anywhere}
+#quartz .groups svg,#quartz .info .bios {color:var(--violet)}
+#quartz .info .bios {font-size:14px}
+#quartz #memberships label {display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+#quartz #memberships label:last-of-type {flex-direction:column;align-items:stretch;margin-top:14px;font-size:14px}
+#quartz #memberships input[type=checkbox] {accent-color:var(--ice);width:20px;height:20px;flex:none}
+#quartz #memberships input[name=create] {background:var(--ink)}
+#quartz .game-screen {width:100%;max-height:220px;object-fit:contain;display:block;border-radius:8px;margin-top:14px;background:var(--ink)}
+#quartz .related {margin-top:22px}
+#quartz .related h3 {font-size:17px;letter-spacing:-.25px;margin:0 0 12px}
+#quartz .related>div {display:grid;gap:10px}
+#quartz .related button {justify-content:start;min-width:0;padding:7px;text-align:left}
+#quartz .related button:hover {border-color:#ffffff45}
+#quartz .related span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#quartz .related small {font-size:12px}
+#quartz .related .cover {width:44px;height:48px;object-fit:contain;border-radius:5px;flex:none}
+#quartz dialog:has(.game-detail) {max-width:min(92vw,780px)}
+#quartz .game-detail:not(:has(.box)) .info {padding:0}
+@media(min-width:691px) {
+ #quartz .game-detail {display:grid;grid-template-columns:minmax(0,.89fr) minmax(0,1.25fr);gap:30px;align-items:start}
+ #quartz .related>div {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#quartz .filters select:has(option:not(:first-child):checked) {border-color:#7dffe068;color:var(--ice)}
+@media(min-width:1101px) {
+ #quartz .filters {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ #quartz .filters select {width:100%;max-width:none;padding:0 10px;font-size:14px}
+}
+@media(min-width:721px) and (max-width:1100px) {
+ #quartz .filters {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:720px) {
+ #quartz .row.top {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ #quartz .row.top .search {grid-column:1/-1}
+ #quartz .row [data-shuffle] {padding:0 2px;font-size:13px;gap:5px}
+ #quartz .row:has([data-shuffle]):not(.top) a {display:none}
+ #quartz .row.top h1 {font-size:26px}
+ #quartz .machines,#quartz .tracks,#quartz .groups {gap:10px}
+ #quartz .machines button {flex-basis:134px}
+ #quartz .resume {max-width:100%;padding-right:10px;gap:10px}
+}
+@media(max-width:690px) {
+ #quartz .game-detail .detail {display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px}
+ #quartz .game-detail .detail .cover,#quartz .game-detail .detail .game-screen {margin:0;min-width:0}
+ #quartz .detail:has(.game-screen) img {width:48%;max-height:25vh}
+}
+@media(max-width:380px) {
+ #quartz .row.top h1 {font-size:22px}
+ #quartz .row.top h1 small {font-size:14px}
+ #quartz .row h2 {font-size:19px}
+ #quartz .game-detail .buttons .primary {padding:0 12px;gap:5px}
+ #quartz .filters select {font-size:13px;padding:0 6px}
+}
+#quartz .attribution {margin-top:6px;font-size:12px}
+#quartz .attribution a {display:inline;text-decoration:underline;text-underline-offset:3px}
+#quartz .attribution a:hover {color:var(--ice)}
+#quartz .primary:disabled {background:var(--raised);color:var(--dim);transform:none;cursor:default}
+#quartz .info .unavailable {color:var(--danger);font-size:14px}
+#quartz .rail-controls {display:flex;gap:6px}
+#quartz .row:has(.rail-controls) h2 {margin-right:auto}
+#quartz .rail-controls .icon {min-height:34px;width:34px}
+#quartz .rail-controls .icon:first-child svg {transform:rotate(180deg)}
+#quartz .rail-controls .icon:disabled {opacity:.4;cursor:default}
+#quartz .rail-controls svg {width:17px}
+#quartz #hardware {display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr))}
+#quartz #hardware>div {text-align:center;background:var(--panel);padding:16px 8px;border-radius:var(--radius)}
+@media(max-width:720px), (pointer:coarse) {
+ #quartz .rail-controls {display:none}
+}
+
+/* Collection spotlight. The scene and its controls share a fixed frame so
+   changes in title length never move the shelves below them. */
+#quartz .banner.spotlight {
+  aspect-ratio:auto;height:clamp(400px,32vw,520px);background:#0d1020;
+  box-shadow:0 12px 38px #0003
+}
+#quartz .spotlight::before {display:none}
+#quartz .feature {height:100%;width:100%;display:flex;align-items:center;position:relative}
+#quartz .feature::after {
+  content:"";position:absolute;inset:0;border-radius:var(--radius-lg);pointer-events:none;
+  box-shadow:inset 0 0 0 1px #ffffff1f;
+  background:linear-gradient(90deg,#0d1020 38%,#0d1020ed 43%,#0d1020ba 51%,transparent 69%),
+             linear-gradient(0deg,#050618a6,transparent 27%),repeating-linear-gradient(#07081712 0 1px,transparent 1px 4px)
+}
+#quartz .scene {position:absolute;right:0;width:64%;height:100%;object-fit:cover;object-position:50% 53%}
+#quartz .scene.jacket {object-fit:contain;width:48%;padding:6% 4%;image-rendering:auto}
+#quartz .spotlight .headline {
+  position:relative;z-index:1;padding:0 0 0 5%;width:49%;text-shadow:0 2px 14px #05072088
+}
+#quartz .spotlight .buttons {width:max-content;max-width:100%}
+@media(min-width:721px){
+  #quartz .spotlight .headline {
+    height:100%;display:flex;flex-direction:column;justify-content:center;
+    padding-bottom:clamp(76px,6vw,106px)
+  }
+  #quartz .spotlight .buttons {position:absolute;bottom:14%;left:10.2%;margin:0}
+}
+#quartz .spotlight .metadata {text-transform:uppercase;gap:14px;font-size:12px}
+#quartz .spotlight .metadata span {display:flex;align-items:center;gap:9px;color:var(--ice)}
+#quartz .spotlight .metadata span::before {
+  content:"";display:block;width:9px;height:9px;background:linear-gradient(135deg,white 0 25%,var(--ice) 25% 66%,#48aecc 66%);
+  transform:rotate(45deg);box-shadow:0 0 14px #7dffe066
+}
+#quartz .spotlight .metadata strong {font-weight:630;color:#dedff4;white-space:pre}
+#quartz .spotlight h1 {
+  margin:19px 0 15px -0.045em;line-height:1.02;letter-spacing:-.055em;
+  font-weight:780;font-size:clamp(40px,4.45vw,78px);text-wrap:balance
+}
+#quartz .spotlight h1.long {font-size:clamp(30px,3.15vw,56px)}
+#quartz .spotlight p {max-width:min(92%,26em);color:#d8dced;text-wrap:pretty}
+#quartz .reel {
+  position:absolute;right:22px;bottom:22px;display:flex;align-items:center;
+  border-radius:32px;background:#0b0c1ce0;border:1px solid #ffffff3b;
+  backdrop-filter:blur(14px);box-shadow:0 4px 12px #04061655
+}
+#quartz .reel button {background:transparent;border:none;color:#fff;border-radius:50%;width:44px;height:44px;padding:0}
+#quartz .reel button:hover {color:var(--ice);background:#ffffff20}
+#quartz .reel button[data-step="-1"] svg {transform:rotate(180deg)}
+#quartz .reel button[data-rotate] {color:var(--ice);margin-right:2px}
+#quartz .reel button[data-rotate]::after {content:"";position:absolute;margin-left:46px;height:16px;width:1px;background:#ffffff40}
+#quartz .reel output {font:650 12px ui-monospace,monospace;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+  #quartz .feature .scene {animation:scene-in .42s ease-out}
+  #quartz .feature :is(h1,p) {animation:scene-in .28s ease-out}
+  @keyframes scene-in {from{opacity:.25}to{opacity:1}}
+}
+@media(min-width:721px) and (max-width:960px){
+  #quartz .spotlight .headline {width:53%;padding-left:4%}
+  #quartz .spotlight .buttons {left:7.55%}
+  #quartz .spotlight p {font-size:16px}
+  #quartz .spotlight .metadata {gap:10px;font-size:10px;letter-spacing:1px}
+  #quartz .reel {right:14px;bottom:14px}
+}
+@media(max-width:720px){
+  #quartz .banner.spotlight {height:clamp(474px,98vw,560px)}
+  #quartz .feature {align-items:end}
+  #quartz .feature::after {
+    background:linear-gradient(0deg,#0d1020 39%,#0d1020eb 48%,transparent 70%),
+               repeating-linear-gradient(#07081712 0 1px,transparent 1px 4px)
+  }
+  #quartz .scene {top:0;width:100%;height:61%;object-position:center}
+  #quartz .feature::after {border-radius:16px}
+  #quartz .reel {bottom:auto;top:12px;right:12px}
+  #quartz .spotlight .headline {width:100%;padding:0 5.5% 26px}
+  #quartz .spotlight .metadata {font-size:10px;letter-spacing:1px;gap:10px}
+  #quartz .spotlight h1 {font-size:clamp(32px,8vw,46px);margin:13px 0 10px}
+  #quartz .spotlight h1.long {font-size:clamp(25px,6.5vw,39px)}
+  #quartz .spotlight p {max-width:29em}
+}
+
+/* Private Classics catalog */
+#quartz .classic-intro,#quartz .pages {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 22px}
+#quartz .classic-intro .clear {color:var(--ice);background:none;border:0;white-space:nowrap;padding:0}
+#quartz .pages {justify-content:center;margin-top:32px;color:var(--dim);font-size:14px}
+#quartz .pages button:disabled {opacity:.4;cursor:default}
+#quartz .classics select {max-width:220px}
+
+#quartz .classics .tile small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quartz dialog:has(.classic-player) {max-width:min(94vw,980px);max-height:96dvh}
+#quartz .classic-stage {display:grid;place-items:center;margin:16px 0;background:#070809;border-radius:12px;overflow:hidden;min-height:120px}
+#quartz .classic-stage iframe {width:100%;height:min(58dvh,66vw);border:0;display:block}
+#quartz .classic-player p {font-size:14px;margin:12px 0 4px}
+#quartz .classic-player .buttons {margin:0;flex-wrap:wrap;gap:8px}
+#quartz .classic-player .buttons button:last-child {margin-left:auto}
+@media(max-width:980px){
+  #quartz nav:has(a[href="#classics"]) svg {display:none}
+  #quartz nav:has(a[href="#classics"]) {gap:12px}
+}
+@media(max-width:720px){
+  #quartz .classics select {max-width:100%;width:100%;min-width:0}
+  #quartz .classics .filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #quartz .classics .filters select:last-child {grid-column:1/-1}
+  #quartz .classic-player .buttons button {padding:0 8px;font-size:13px}
+}
+
+#quartz .classic-info {display:grid;grid-template-columns:clamp(180px,23vw,245px) 1fr;gap:26px;margin-top:22px}
+#quartz .classic-info p {margin-top:0;font-size:16px;line-height:1.55}
+#quartz .classic-media {display:grid;align-content:start;gap:12px}
+#quartz .classic-media img {width:100%;max-height:31dvh;object-fit:contain;border-radius:9px;background:var(--ink)}
+#quartz .classic-media .cover {aspect-ratio:auto;width:100%;height:auto}
+#quartz .classic-media .classic-snap {max-height:18dvh}
+#quartz .classic-info small {display:inline;color:var(--dim);font-size:12px}
+#quartz .classic-stage:not(.started) {min-height:0;background:none;justify-items:stretch}
+#quartz .classic-stage [data-online] {min-height:50px}
+#quartz .classic-info .references {display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--ice)}
+@media(max-width:690px) {
+  #quartz .classic-info {display:block}
+  #quartz .classic-media {display:flex;justify-content:center;margin-bottom:14px}
+  #quartz .classic-media img {min-width:0;max-width:48%;max-height:20dvh}
+  #quartz .classic-info p {font-size:14px}
+  #quartz .classic-player:not(:has(iframe)) .classic-stage {position:sticky;bottom:0}
+}

@@ -1,0 +1,38 @@
+"""Build the public app from checked-in files. No access to private/ is needed."""
+from pathlib import Path
+import hashlib, json, shutil, tempfile
+from stage_web import ROOT, FILES, WEB
+
+def build():
+    src=ROOT/'production'
+    target=ROOT/'dist'
+    target.mkdir(exist_ok=False)
+    def copy(path,key):
+        if path.resolve()!=path or not path.is_file():raise ValueError(key)
+        output=target/key
+        output.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(path,output)
+    config=json.loads((src/'objects.json').read_text())
+    for key in FILES:
+        if key in ('Orbit.nes','Pulse.gb','Pulse.gbc','public-media.js') or key.startswith(('pkg/','notices/')):continue
+        copy(WEB/key,key)
+    for key in ['pkg/quartz.js','pkg/quartz_bg.wasm','404.html','notices/index.txt','notices/option-ext-0.2.0.crate','notices/rust-library.html']:
+        copy(src/'runtime'/key,key)
+    for key in ('metadata','classics'):
+        data=(src/(key+'.json')).read_bytes()
+        rows=json.loads(data)
+        if key=='metadata' and len(rows)<1755:raise ValueError('Incomplete catalog')
+        if key=='classics' and len(rows['online'])<18905:raise ValueError('Incomplete Classics')
+        name=hashlib.sha256(data).hexdigest()+'.json'
+        copy(src/(key+'.json'),name)
+        config[key]=name
+    (target/'public-media.js').write_text('export default '+json.dumps(config)+'\n')
+    manifest={}
+    for file in target.rglob('*'):
+        if not file.is_file():continue
+        data=file.read_bytes()
+        if any(s in data for s in (b'/Users/',b'/Volumes/',b'GoogleDrive-',b'/private/var/',b'@havenly.com',b'@gmail.com')):raise ValueError(file.name)
+        manifest[file.relative_to(target).as_posix()]=hashlib.sha256(data).hexdigest()
+    print('Built',len(manifest),'public files')
+    (ROOT/'production-inventory.json').write_text(json.dumps(manifest,indent=2))
+if __name__=='__main__':build()
