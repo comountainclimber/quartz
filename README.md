@@ -13,6 +13,45 @@
 
 Quartz is a retro game library and player built with Rust and WebAssembly. Pick a game by its cover, plug in a controller and play in your browser. Your device runs the emulator and keeps your saves.
 
+## The Rust emulators behind Quartz
+
+The [Quartz engine](crates/engine/src/lib.rs) picks an emulator for each cartridge or disc. We built Rust adapters around seven projects so the [browser player](apps/web/player.js) can send controller input and receive video and audio through [one interface](crates/core-api/src/lib.rs).
+
+| Rust emulator | What it runs in Quartz |
+| --- | --- |
+| [emu198x](crates/core-atari) | Atari 2600, including paddle games |
+| [TetaNES](crates/core-nes) | Nintendo Entertainment System |
+| [Mizu](crates/core-gb) | Game Boy and Game Boy Color |
+| [jgenesis](crates/core-jgenesis) | SNES, PC Engine (TurboGrafx-16), Game Boy Advance and [Master System, Game Gear and Genesis](crates/core-sega) |
+| [RustyN64](crates/core-n64) | Nintendo 64, with separate analog stick and D-pad inputs |
+| [RS1](crates/core-disc) | PlayStation, with memory cards and mid-game disc changes |
+| [Orange](crates/core-disc) | Dreamcast (experimental, local disc images only) |
+
+Quartz also loads [MAME 2003 Plus, Mupen64Plus-Next and Snes9x](apps/web/compat/notices/index.txt) as separate WebAssembly cores for arcade games and selected Nintendo 64 and SNES releases.
+
+## Ten classics on ten systems
+
+Choose a game to open its exact release in Quartz, then try the challenge.
+
+| Game | System | First challenge |
+| --- | --- | --- |
+| [Pac-Man](https://quartz-pearl-three.vercel.app/?game=e7eea30acadb72c9bb9b33ef80f6bd516eb7689994ac695648fcaec1438e78ec) | Arcade | Eat all four ghosts on a single power pellet. |
+| [Super Mario Bros. 3](https://quartz-pearl-three.vercel.app/?game=1ddc4b429490e298c05fa70389034107c0cb50f671c7c1baaa3f228224afc2e9) | NES | Find the hidden warp whistle in World 1-3. |
+| [Tetris](https://quartz-pearl-three.vercel.app/?game=0d6535aef23969c7e5af2b077acaddb4a445b3d0df7bf34c8acef07b51b015c3) | Game Boy | Clear four lines with one long piece. |
+| [Bonk's Adventure](https://quartz-pearl-three.vercel.app/?game=457a14f5de9f22f23bab3d1b0e811d21c77e3617c164087271f952e6b2f8d110) | TurboGrafx-16 | Bounce off a dinosaur with a diving headbutt. |
+| [Sonic the Hedgehog 2](https://quartz-pearl-three.vercel.app/?game=568e5e9557c4c1ef67305fcda429ce503149144e80de6f9aba80e709a8fcde66) | Genesis | Finish Emerald Hill Zone Act 1 in under a minute. |
+| [Super Mario World](https://quartz-pearl-three.vercel.app/?game=0838e531fe22c077528febe14cb3ff7c492f1f5fa8de354192bdff7137c27f5b) | SNES | Find the secret exit in Donut Plains 1. |
+| [The Legend of Zelda: Link’s Awakening DX](https://quartz-pearl-three.vercel.app/?game=5dee5816ed9b46cfc4a2d94f275e555dd3c5080eca00ded975a41a881a6d4c06) | Game Boy Color | Find the sword on Toronbo Shores. |
+| [GoldenEye 007](https://quartz-pearl-three.vercel.app/?game=2cdcec8a9f0cb6e36337f3ee39d8ad105dc8afa6ba1c02d466e8f5b771f9a162) | Nintendo 64 | Reach the bungee jump at the end of the Dam. |
+| [Final Fantasy VII](https://quartz-pearl-three.vercel.app/?game=5b528a3d562d64e21fff7138e583c8ae33a93667e29f7e91a8defba5e173740e) | PlayStation | Escape the first reactor before the timer runs out. |
+| [Metroid Fusion](https://quartz-pearl-three.vercel.app/?game=a56ce3d7f8f3f4f4d0468d421fff5dd3ee3aec99a58244377e43aae769dc3fe8) | Game Boy Advance | Defeat Arachnus and recover the Morph Ball. |
+
+## Controller gallery
+
+The [controller illustrations](apps/web/controller-view.js) light up as you play. In a Nintendo 64 game, move the stick and press the D-pad together to see both inputs. Arcade games share the SNES layout.
+
+[![All 13 Quartz controller designs with active buttons highlighted, from the Atari 2600 joystick to the Dreamcast pad](docs/controllers.png)](docs/controllers.png)
+
 ## First flight
 
 [**Launch Orbit**](https://quartz-pearl-three.vercel.app/?game=0190b3eec53269dcf73587162f91e0a0fe89ec1ac023c8d0c8030cd739f4be41), an original NES game made for Quartz. Press <kbd>Enter</kbd> to launch your ship. Collect four stars and the meteors speed up. Get to ten and they speed up again.
@@ -96,7 +135,7 @@ Open [localhost:4173](http://localhost:4173/). The static build fetches the publ
 | [Renderer](apps/web/video-gpu.js) | Uses WebGPU on supported browsers for Nintendo 64 and PlayStation, with a canvas fallback. |
 | [Library](apps/web/library.js) · [Game loader](apps/web/remote-game.js) | Fetch the selected game from Cloudflare R2 using byte ranges and verify its data before launch. |
 
-The player loads additional WebAssembly cores for arcade games and selected Nintendo 64 and SNES releases. Compatibility varies by title, especially on 3D systems. When [reporting an issue](https://github.com/comountainclimber/quartz/issues/new), include the game link, your device and browser, and the steps that reproduce it.
+Compatibility varies by title, especially on 3D systems. When [reporting an issue](https://github.com/comountainclimber/quartz/issues/new), include the game link, your device and browser, and the steps that reproduce it.
 
 ### Credits
 
