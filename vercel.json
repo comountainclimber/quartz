@@ -18,6 +18,17 @@
         }
       ],
       "dest": "/api/game"
+    },
+    {
+      "src": "^/(?:index\\.html)?$",
+      "has": [
+        {
+          "type": "query",
+          "key": "room",
+          "value": "[A-HJ-NP-Za-hj-np-z2-9]{6}"
+        }
+      ],
+      "dest": "/api/game"
     }
   ],
   "functions": {

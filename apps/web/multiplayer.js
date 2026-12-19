@@ -13,10 +13,12 @@ export function roomCode(){
   return Array.from(bytes,b=>ALPHABET[b%32]).join('')
 }
 export const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>ALPHABET[b%32]).join('')
-export function inviteLink(code,gameId){
+export function inviteLink(code,gameId,from){
   const url=new URL('./',location.href)
   if(gameId)url.searchParams.set('game',gameId)
   url.searchParams.set('room',code)
+  // The host's name lets the link preview say who is inviting.
+  if(from&&from!=='Host')url.searchParams.set('from',from.slice(0,24))
   return url.href
 }
 // Controller ports per console. Guests beyond these watch.
@@ -240,7 +242,7 @@ export async function hostRoom({game,system,slots,name}){
   return {
     code,kind:signal.kind,state,
     get players(){return state().players},
-    link(){return inviteLink(code,game?.shareable?game.id:null)},
+    link(){return inviteLink(code,game?.shareable?game.id:null,name)},
     onchange(fn){listener=fn;notify()},
     // Controller ports for this frame: the host's own sample lands in its slot.
     ports(local){

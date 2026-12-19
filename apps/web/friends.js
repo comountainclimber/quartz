@@ -116,7 +116,7 @@ export function bindFriends({panel,listen,message,game,system,slots,audio,gain,s
     const row=e.target.closest('[data-player]')
     if(row&&e.target.tagName==='SELECT')room?.assign(row.dataset.player,e.target.value)
   })
-  listen(name,'change',()=>{if(room)room.rename(name.value.trim()||'Host')})
+  listen(name,'change',()=>{if(room){room.rename(name.value.trim()||'Host');$('.p-link').value=room.link()}})
   listen(section,'keydown',e=>{if(e.target.tagName==='INPUT'&&e.code!=='Escape')e.stopPropagation()})
   return {
     section,

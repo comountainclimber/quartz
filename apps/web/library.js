@@ -733,7 +733,7 @@ async function init() {
   const invite=new URLSearchParams(location.search).get('room')
   if(invite!==null){
     const code=String(invite).toUpperCase()
-    const url=new URL(location.href);url.searchParams.delete('room');history.replaceState(history.state,'',url)
+    const url=new URL(location.href);url.searchParams.delete('room');url.searchParams.delete('from');history.replaceState(history.state,'',url)
     const game=id?lookup(games,id):null
     if(ROOM_CODE.test(code))joinGame({code,game:shareable(game)?game:null,dialog,modal,esc,notify,onPlaying(start){busy=start;return ()=>{busy=false;render()}}})
     else issues.unshift('This invite link is not valid.')
