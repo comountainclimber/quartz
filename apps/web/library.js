@@ -675,6 +675,8 @@ function bind() {
   }
 }
 async function init() {
+  // Wait for navigation before loading any game in a speculative browser prerender.
+  if(document.prerendering)await new Promise(resolve=>document.addEventListener('prerenderingchange',resolve,{once:true}))
   setupInstallation(dialog,release)
   try {
     await ready
@@ -704,7 +706,14 @@ async function init() {
     for(const game of await getAll('entries')) if(!games.has(game.id)||catalog.has(game.id))registerImport({system:"NES",...game})
     for(const p of await getAll('prefs')) preferences.set(p.id,p)
   } catch {db=null;issues.push('Storage unavailable. Changes last for this session.')}
-  const requested=new URLSearchParams(location.search).get('game')
+  const url=new URL(location.href)
+  const requested=url.searchParams.get('game')
+  const direct=url.searchParams.get('play')==='1'
+  if(direct){
+    // Consume the launch request once. Reloading must not repeat a disc download.
+    url.searchParams.delete('play')
+    history.replaceState(history.state,'',url)
+  }
   const id=/^[a-f0-9]{64}$/i.test(requested)?requested.toLowerCase():null
   if(media?.hasClassics){
     $('nav a[href="#library"]').insertAdjacentHTML('afterend','<a href="#classics">'+icon('cart')+'Classics</a>')
@@ -716,7 +725,11 @@ async function init() {
   bind();route()
   if(requested!==null){
     const game=lookup(games,id)
-    if(shareable(game))details(game)
+    if(direct && window.top===window && game?.source==='r2' && !game.unavailable &&
+        (!game.firmware||dspGames.has(id)) && (!['GBA','PS1'].includes(game.system)||hasReplacement(game.system))){
+      setGameParam(null)
+      launch(game)
+    }else if(shareable(game))details(game)
     else {
       setGameParam(null)
       issues.unshift('This game link is unavailable.')
