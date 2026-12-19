@@ -117,7 +117,7 @@ export function posters(container,games){
   if(observer && container.tagName==='MAIN')observer.disconnect()
   for(const canvas of container.querySelectorAll('canvas[data-cover]')){
     canvas.game=games.get(canvas.dataset.cover)
-    const path=artwork(canvas.game?.imageSource)
+    const path=artwork(canvas.game?.imageSource||canvas.game?.titleSource)
     if(path&&!canvas.game.cover&&!canvas.game.noArt){
       const img=new Image()
       img.className='cover box'

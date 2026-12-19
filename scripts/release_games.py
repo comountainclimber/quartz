@@ -25,6 +25,13 @@ def compile_index(batches, additions=None):
                     raise ValueError('Unknown arcade driver')
                 if any(not url.startswith('https://') for url in record.get('sources',[])):
                     raise ValueError('Unexpected source URL')
+                # A few homebrew releases require the original documentation
+                # to travel with the cartridge. Serve those notes as plain text.
+                if 'https://archive.org/details/retro-pie-homebrew-collection' in record.get('sources',[]):
+                    doc=ROOT/'apps/web/compat/notices'/(game_id+'.txt')
+                    if not re.fullmatch('[a-f0-9]{64}',game_id) or doc.read_text()!=record.pop('notice').replace('\r\n','\n').replace('\r','\n'):
+                        raise ValueError('Missing or changed author documentation')
+                    record['readme']=True
                 additions[game_id]=record
                 known[game_id]=record
             if not re.fullmatch('[0-9a-f]{64}',game_id) or game_id not in known:

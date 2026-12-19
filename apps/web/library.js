@@ -151,8 +151,8 @@ function details(game) {
   const info = pref(game)
   const fields = [['Released',game.year],['Developer',game.developer],['Publisher',game.publisher],['Genre',game.genre],['Players',game.players],['Series',game.franchise],['Region',game.region],
     ['Space key','Button '+spaceButton(game.system,game.id)[1]],['Edition',game.tags?.filter(t=>t!==game.region).join(' • ')],['Played',info.played?new Date(info.played).toLocaleDateString()+' · '+info.playCount+' session'+(info.playCount===1?'':'s')+' · '+duration(info.playtime):null]]
-  const links=[...(game.sources||[]),game.imageSource,game.screenSource].filter(url=>url?.startsWith('https://'))
-    .map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(url===game.imageSource?'Box art':url===game.screenSource?'Screenshot':'Source '+(i+1))+' ↗</a>').join('')
+  const links=[...(game.sources||[]),game.imageSource,game.titleSource,game.screenSource].filter(url=>url?.startsWith('https://'))
+    .map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(url===game.imageSource?'Box art':url===game.titleSource?'Title screen':url===game.screenSource?'Screenshot':'Source '+(i+1))+' ↗</a>').join('')
   const art=game.cover
     ? '<img class="cover box" src="./_local/cover/'+game.id+'" alt="'+esc(game.title)+' box cover" data-art="'+game.id+'">'
     : cover(game)
@@ -182,7 +182,8 @@ function details(game) {
     '<dl>'+fields.filter(([,v])=>v).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+
     '<div class="buttons">'+playButton(game)+heart(game)+collectionAction+(game.source==='local'?'<button class="remove">Remove</button>':'')+'</div>'+context+'</div></div>'+
     '<details><summary>Edition &amp; sources</summary><p>'+esc(game.filename)+'</p>'+
-    (game.license?'<p>'+esc(game.license)+'</p>':'')+(game.notice?'<p>'+esc(game.notice)+'</p>':'')+
+    (game.readme?'<p><a href="./compat/notices/'+game.id+'.txt" target="_blank" rel="noopener">Original author documentation ↗</a></p>':'')+
+    (game.license?'<p>'+esc(game.license)+'</p>':'')+(game.notice?'<details><summary>Author notes and license</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(game.notice)+'</p></details>':'')+
     (game.note?'<p>'+esc(game.note)+'</p>':'')+(links?'<div class="references">'+links+'</div>':'')+'</details>'+more,game)
   if($('.game-screen')) $('.game-screen').onerror=e=>e.target.remove()
   posters(modal,games)

@@ -8,10 +8,15 @@ const games=read('metadata'),base=read('preview-catalog'),files=read('library').
 const site=process.env.QUARTZ_URL||'https://quartz.test/'
 const inventory=JSON.parse(fs.readFileSync('production-inventory.json'))
 async function test(browser,title){
-  const id=Object.keys(files).find(k=>(games[k]?.title||base[k]?.title)===title&&
-    (title!=='Space Invaders'||games[k]?.system==='ARCADE'))
+  const [system,name]=title.includes('::')?title.split('::'):[null,title]
+  const matches=Object.keys(files).filter(k=>(games[k]?.title||base[k]?.title)===name&&
+    (!system||(games[k]?.system||base[k]?.system)===system))
+  assert.ok(matches.length<=1,'Ambiguous title. Supply SYSTEM::Title or a release ID for '+title)
+  const id=files[title]?title:matches[0]
   assert.ok(id,'Missing '+title)
-  const page=await browser.newPage()
+  // This test opens a fresh context for each title. Avoid downloading an
+  // entire offline cache per cartridge. pocket.cjs covers worker installation.
+  const page=await browser.newPage({serviceWorkers:'block'})
   page.setDefaultTimeout(80000)
   const errors=[]
   const ranges=[]
@@ -60,10 +65,14 @@ async function test(browser,title){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
     const titles=process.argv.slice(2)
-    if(!titles.length)titles.push('Space Invaders','Lawn Mower','Super Mario Kart','Top Gear 3000','Pilotwings','Diddy Kong Racing')
-    for(const title of titles){
-      try{await test(browser,title)}
-      catch(e){console.error(title,String(e).slice(0,320));process.exitCode=1}
+    if(!titles.length)titles.push('ARCADE::Space Invaders','NES::Lawn Mower','SNES::Super Mario Kart','SNES::Top Gear 3000','SNES::Pilotwings','N64::Diddy Kong Racing')
+    async function next(){
+      while(titles.length){
+        const title=titles.shift()
+        try{await test(browser,title)}
+        catch(e){console.error(title,String(e).slice(0,320));process.exitCode=1}
+      }
     }
+    await Promise.all([next(),next()])
   }finally{await browser.close()}
 })()
