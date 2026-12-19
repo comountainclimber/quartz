@@ -18,7 +18,9 @@ console.log(ids.size,'public preview records')
 const samples=[
   ['2cdcec8a9f0cb6e36337f3ee39d8ad105dc8afa6ba1c02d466e8f5b771f9a162','GoldenEye 007','catalog'],
   ['ddede0136a25cd28db5f690b5f9d54a1a8e39fbe0a40c54c4e89c65ce83a6c02','Out Run','catalog'],
-  [read('objects').objects['Orbit.nes'].split('.')[0],'Orbit','poster']
+  [read('objects').objects['Orbit.nes'].split('.')[0],'Orbit','catalog'],
+  [read('objects').objects['Pulse.gb'].split('.')[0],'Pulse','catalog'],
+  [read('objects').objects['Pulse.gbc'].split('.')[0],'Pulse Color','catalog']
 ]
 for(const [id,title,art] of samples){
   const url=site+'?game='+id

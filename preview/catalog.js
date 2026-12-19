@@ -1,4 +1,5 @@
 // Public release data only. Resolve IDs locally, without fetching any game files.
+import {originals} from '../apps/web/originals.js'
 import {readFileSync} from 'node:fs'
 
 const base=JSON.parse(readFileSync(process.cwd()+'/production/preview-catalog.json','utf8'))
@@ -9,11 +10,9 @@ for(const [id,row] of Object.entries(extra))games.set(id,{...base[id],...row,id}
 for(const row of JSON.parse(readFileSync(process.cwd()+'/production/classics.json','utf8')).online){
   if(!games.has(row.id))games.set(row.id,row)
 }
-for(const [file,system] of [['Orbit.nes','NES'],['Pulse.gb','GB'],['Pulse.gbc','GBC']]){
-  const id=objects[file].split('.')[0]
-  games.set(id,{id,title:file.split('.')[0],year:2026,system,description:system==='NES'
-    ?'Dodge meteors and collect stars in orbit.'
-    :'Switch lanes to catch falling diamonds and dodge the spikes.'})
+for(const game of originals){
+  const id=objects[game.filename].split('.')[0]
+  games.set(id,{...game,id})
 }
 
 export function lookup(request){

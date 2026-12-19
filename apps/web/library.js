@@ -1,4 +1,5 @@
 import { setupInstallation } from './install.js'
+import { originals } from './originals.js'
 import release from './public-media.js'
 import { remoteGame } from './remote-game.js'
 // Quartz library. ROMs imported into this origin never leave it.
@@ -144,7 +145,7 @@ function playButton(game,primary=false) {
   return '<button '+(primary?'id="play-game" ':'')+'class="primary" data-play="'+game.id+'">'+icon('play')+(['N64','DC','PS1'].includes(game.system)?'Try '+game.system:'Play game')+'</button>'
 }
 function cover(game) {
-  return game.filename==='Orbit.nes' && game.source==='demo' ? '<div class="cover demo"><img src="./art/orbit-word.png" alt=""></div>' : '<canvas class="cover" data-cover="'+game.id+'" width="480" height="320" aria-hidden="true"></canvas>'
+  return '<canvas class="cover" data-cover="'+game.id+'" width="480" height="320" aria-hidden="true"></canvas>'
 }
 function lastDisc(game){
   try{
@@ -156,10 +157,10 @@ function lastDisc(game){
 function details(game) {
   if(game.archive)return onlineDetails(game,{dialog,heart,esc,icon,modal})
   const info = pref(game)
-  const fields = [['Released',game.year],['Developer',game.developer],['Publisher',game.publisher],['Genre',game.genre],['Players',game.players],['Series',game.franchise],['Region',game.region],
+  const fields = [['Released',game.year],['Developer',game.developer],['Publisher',game.publisher],['Genre',game.genre],['Players',game.players],['Cartridge',game.source==='demo'?game.bytes.toLocaleString()+' bytes':null],['Series',game.franchise],['Region',game.region],
     ['Space key','Button '+spaceButton(game.system,game.id)[1]],['Edition',game.tags?.filter(t=>t!==game.region).join(' • ')],['Played',info.played?new Date(info.played).toLocaleDateString()+' · '+info.playCount+' session'+(info.playCount===1?'':'s')+' · '+duration(info.playtime):null]]
   const links=[...(game.sources||[]),game.imageSource,game.titleSource,game.screenSource].filter(url=>url?.startsWith('https://'))
-    .map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(url===game.imageSource?'Box art':url===game.titleSource?'Title screen':url===game.screenSource?'Screenshot':'Source '+(i+1))+' ↗</a>').join('')
+    .map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(game.source==='demo'?'Cartridge source':url===game.imageSource?'Box art':url===game.titleSource?'Title screen':url===game.screenSource?'Screenshot':'Source '+(i+1))+' ↗</a>').join('')
   const art=game.cover
     ? '<img class="cover box" src="./_local/cover/'+game.id+'" alt="'+esc(game.title)+' box cover" data-art="'+game.id+'">'
     : cover(game)
@@ -190,6 +191,7 @@ function details(game) {
     '<dl>'+fields.filter(([,v])=>v).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+
     '<div class="buttons">'+playButton(game)+heart(game)+collectionAction+(game.source==='local'?'<button class="remove">Remove</button>':'')+'</div>'+context+'</div></div>'+
     '<details><summary>Edition &amp; sources</summary><p>'+esc(game.filename)+'</p>'+
+    (game.source==='demo'?'<div class="references"><a href="'+game.imageSource+'" target="_blank" rel="noopener">Box art ↗</a><a href="'+game.screenSource+'" target="_blank" rel="noopener">Screenshot ↗</a></div>':'')+
     (game.readme?'<p><a href="./compat/notices/'+game.id+'.txt" target="_blank" rel="noopener">Original author documentation ↗</a></p>':'')+
     (game.license?'<p>'+esc(game.license)+'</p>':'')+(game.notice?'<details><summary>Author notes and license</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(game.notice)+'</p></details>':'')+
     (game.note?'<p>'+esc(game.note)+'</p>':'')+(links?'<div class="references">'+links+'</div>':'')+'</details>'+more,game)
@@ -406,11 +408,30 @@ function railControls(){
     rails.observe(rail)
   }
 }
+function originalShelf(){
+  const games=all().filter(game=>game.source==='demo')
+  if(!games.length)return ''
+  return `<section class="originals" aria-labelledby="originals-title">
+    <div class="row"><h2 id="originals-title"><img src="./brand/monolith.svg" alt="">Quartz Originals</h2>
+      <a href="https://github.com/comountainclimber/quartz/blob/main/homebrew/MAKE.md" target="_blank" rel="noopener noreferrer">Make a cartridge ↗</a>
+    </div>
+    <div class="original-list">${games.map(g=>`
+      <article class="original original-${g.slug}">
+        <button class="jacket" data-info="${g.id}" aria-label="${esc(g.title)} details"><img src="${g.imageSource}" width="${g.system==='NES'?560:700}" height="${g.system==='NES'?800:700}" alt=""></button>
+        <div><small>${g.system==='NES'?'NES':esc(consoles[g.system])}</small>
+          <h3>${esc(g.title)}</h3><p>${esc(g.pitch)}</p>
+          <div class="buttons"><button class="primary" data-play="${g.id}" aria-label="Play ${esc(g.title)}">${icon('play')}Play</button>
+            <button class="icon" data-info="${g.id}" aria-label="About ${esc(g.title)}">${icon('info')}</button>
+          </div>
+        </div>
+      </article>`).join('')}</div>
+  </section>`
+}
 let stopSpotlight
 function home() {
   const picks=lineup(all())
   const game=all().find(g=>g.source==='demo' && g.filename==='Orbit.nes')
-  const items=all().filter(g=>!picks.some(p=>p.game===g) && g!==game && (!catalog.size||g.source!=='demo'))
+  const items=all().filter(g=>!picks.some(p=>p.game===g) && g.source!=='demo')
   const latest=recent()
   const featured=[],titles=new Set(),genres=new Set()
   const pool=items.sort((a,b)=>a.id.localeCompare(b.id))
@@ -436,7 +457,7 @@ function home() {
   main.innerHTML=(picks.length?carousel:game?'<div class="banner"><div class="headline"><div class="metadata">'+icon('cart')+'NES <b></b> ARCADE <b></b> HOMEBREW</div>'+
     '<h1><img src="./art/orbit-word.png" alt="Orbit"></h1><p>Dodge meteors and collect stars in a high-speed flight through deep space.</p>'+
     '<div class="buttons">'+actions(game)+'</div></div></div>':'')+
-    (latest.length?resumeShelf(latest):'')+systemShelf()+personalShelf()+
+    (latest.length?resumeShelf(latest):'')+systemShelf()+personalShelf()+originalShelf()+
     (instant.length?row('Play instantly',instant.splice(0,6),'library?tags=Cloud%20library',true):'')+
     (featured.length?row('Explore games',featured,'library'):'')+
     '<section><h2>Quick access</h2>'+shortcuts()+'</section>'
@@ -653,18 +674,13 @@ async function init() {
   }
   const issues=[]
   media=await import('./collection.js')
-  const originals=[
-    ['Orbit.nes','NES','Press J or Enter to launch, then use WASD or the arrow keys to dodge meteors and collect stars.'],
-    ['Pulse.gb','GB','Move between three lanes to catch falling diamonds. Press J or Enter to start, then tap left or right to dodge the spikes.'],
-    ['Pulse.gbc','GBC','Catch falling diamonds in color as the tempo climbs. Press J or Enter to start, then tap left or right to switch lanes.']
-  ]
-  const loads=await Promise.allSettled([...originals.map(([name])=>media.demo(name)),media.collection()])
+  const loads=await Promise.allSettled([...originals.map(({filename})=>media.demo(filename)),media.collection()])
   const library=loads.pop()
-  for(const [i,[filename,system,description]] of originals.entries())try {
+  for(const [i,{filename}] of originals.entries())try {
     if(loads[i].status==='rejected')throw loads[i].reason
     const bytes=loads[i].value,id=await hash(bytes)
     demos.set(id,bytes)
-    games.set(id,{id,title:filename.split('.')[0],system,description,year:2026,developer:'Quartz',publisher:'Quartz',genre:'Arcade',filename,source:'demo',tags:['Quartz']})
+    games.set(id,{...originals[i],id,bytes:bytes.length})
   } catch {issues.push('Could not load '+filename+'.')}
   if(library.status==='rejected')issues.push('Collection unavailable.')
   else for(const g of library.value) if(/^[a-f0-9]{64}$/.test(g.id)&&!games.has(g.id)){

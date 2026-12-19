@@ -68,7 +68,6 @@ for y in range(18):
         elif y>=3 and (x*11+y*3)%13==0: val=dot
         else:continue
         screen[y*32+x]=val
-text(1,1,'PULSE')
 text(11,1,'SCORE 00')
 text(6,9,'PRESS A ')
 waves=[1,2,0,2,1,0,1,2,1,2,0,1,0,2,0,1,2,0,1,2,1,0,2,1,0,1,2,0,2,1,0,1]
@@ -76,12 +75,41 @@ colors=['050819','19325e','4a8dcc','a6fff2', # BG
         '000000','2858a5','2ed4fc','faffff', # rocket
         '000000','953344','f83e5c','ff9160', # hazards
         '000000','a36525','ffc546','fffcd7'] # pickup
-palette=b''.join(struct.pack('<H',sum((int(col[i:i+2],16)>>3)<<(5*(i//2)) for i in [0,2,4])) for col in colors)
-def build(cgb):
+# Additional letters are appended only when a remix needs them. This keeps
+# the tile numbers, payload and save IDs of both Pulse editions stable.
+extra_font = {
+    'B':'1e11111e11111e', 'F':'1f10101e101010', 'G':'0f10101711110f',
+    'I':'0e04040404040e', 'J':'0702020212120c', 'K':'11121418141211',
+    'M':'111b1515111111', 'N':'11191513111111', 'Q':'0e11111115120d',
+    'V':'11111111110a04', 'W':'11111115151b11', 'X':'11110a040a1111',
+    'Z':'1f01020408101f'
+}
+
+
+def build(cgb, *, title='PULSE', course=waves, ink=colors):
+    if not (1 <= len(title) <= 9 and title.isascii() and title.isalnum() and title == title.upper()):
+        raise ValueError('Use 1–9 uppercase letters or digits')
+    if len(course) != 32 or any(lane not in (0, 1, 2) for lane in course):
+        raise ValueError('Use exactly 32 lanes numbered 0 through 2')
+    if len(ink) != 16 or any(len(c) != 6 or any(n not in '0123456789abcdefABCDEF' for n in c) for c in ink):
+        raise ValueError('Use 16 six-digit RGB colors')
+    palette = b''.join(struct.pack('<H', sum((int(col[i:i+2], 16) >> 3) << (5 * (i//2))
+                                             for i in (0, 2, 4))) for col in ink)
+    tiles = patterns.copy()
+    letters = glyph.copy()
+    board = screen.copy()
+    for x, ch in enumerate(title, 1):
+        if ch not in letters:
+            letters[ch] = len(tiles)
+            tiles.append(tile(['0' + format(b, '05b').replace('1', '3') + '00'
+                               for b in bytes.fromhex(extra_font[ch])] + ['00000000']))
+        board[32+x] = letters[ch]
+
+
     # Minimal LR35902 assembler for the instructions used here.
     rom=bytearray(32768)
     rom[0x100:0x104]=bytes([0,0xc3,0x50,1])
-    name=b'PULSE COLOR' if cgb else b'PULSE'
+    name=title.encode('ascii')+(b' COLOR' if cgb else b'')
     rom[0x134:0x134+len(name)]=name
     rom[0x143]=0xc0 if cgb else 0
     rom[0x14a]=1
@@ -116,8 +144,8 @@ def build(cgb):
     label('off');io(0x40,0)
     hl(0xfe00);emit(0x06,160,0xaf)
     label('clear');emit(0x22,0x05);ref('clear',0xc2)
-    copy('patterns',0x8000,len(patterns)*16)
-    copy('screen',0x9800,len(screen))
+    copy('patterns',0x8000,len(tiles)*16)
+    copy('screen',0x9800,len(board))
     for p in (0x47,0x48,0x49):io(p,0x1b)
     if cgb:
         ref('colors',0x21)
@@ -125,7 +153,7 @@ def build(cgb):
             io(port,128)
             for i in range(count):emit(0x2a,0xe0,port+1)
     io(0x26,0);io(0x26,0x80);io(0x24,0x77);io(0x25,0x22)
-    for v in range(10):setv(v,1 if v in (LANE,SAFE,SPEED) else 0)
+    for v in range(10):setv(v,course[0] if v==SAFE else int(v in (LANE,SPEED)))
     setv(Y,58);io(0x40,0x97) # BG + 8x16 OBJ
     label('loop')
     # Sample both joypad rows with a settling delay. Active edges only.
@@ -136,7 +164,7 @@ def build(cgb):
     label('wait');emit(0xf0,0x44,0xfe,144);ref('wait',0xc2)
     load(MODE);emit(0xfe,1);ref('playing',0xca)
     load(EDGE);emit(0xe6,0x90);ref('paint',0xca)
-    for v in (LANE,SAFE,SPEED,MODE):setv(v,1)
+    for v in (LANE,SAFE,SPEED,MODE):setv(v,course[0] if v==SAFE else 1)
     for v in (ONES,TENS,SEQ):setv(v,0)
     setv(Y,40);msg('');sound(0x83,6,0xb2);ref('paint')
     label('playing')
@@ -182,10 +210,10 @@ def build(cgb):
         a(136);emit(0x22,0x78,0xc6,8*half,0x22);a(ship);emit(0x22);a(32*half);emit(0x22)
     ref('loop')
     label('copy');emit(0x1a,0x13,0x22,0x0b,0x78,0xb1);ref('copy',0xc2);emit(0xc9)
-    label('patterns');code.extend(b''.join(patterns))
-    label('screen');code.extend(screen)
+    label('patterns');code.extend(b''.join(tiles))
+    label('screen');code.extend(board)
     label('colors');code.extend(palette)
-    label('waves');code.extend(waves)
+    label('waves');code.extend(course)
     for offset,name in patches:struct.pack_into('<H',code,offset,labels[name])
     rom[0x150:0x150+len(code)]=code
     rom[0x14d]=(-sum(rom[0x134:0x14d])-25)&255

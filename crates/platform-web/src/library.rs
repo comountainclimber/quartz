@@ -97,8 +97,6 @@ fn tile(html: &mut String, g: &Game) {
             html,
             r#"<img class="cover box" src="./_local/cover/{id}" alt="" loading="lazy" decoding="async" data-art="{id}">"#
         );
-    } else if demo && g.filename == "Orbit.nes" {
-        html.push_str(r#"<div class="cover demo"><img src="./art/orbit-word.png" alt=""></div>"#)
     } else {
         let _ = write!(
             html,

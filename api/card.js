@@ -30,6 +30,7 @@ async function fetchArt(url){
 }
 
 async function cover(game){
+  if(game.source==='demo')return loadImage(process.cwd()+'/apps/web/art/originals/'+game.slug+'.png')
   for(const url of sources(game)){
     try{
       const response=await fetchArt(url)

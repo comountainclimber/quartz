@@ -7,6 +7,7 @@ const palettes = [
 ]
 // Restrict artwork to the pinned public repositories cited by this record.
 export function artwork(source){
+  if(/^\.\/art\/originals\/(?:orbit|pulse|pulse-color)(?:-screen)?\.png$/.test(source))return source
   const match=/^https:\/\/github\.com\/((?:libretro-thumbnails|gbdev|retrobrews)\/[\w.-]+)\/blob\/([0-9a-f]{40})\/([^?#]+\.(?:png|jpe?g|webp))$/i.exec(source||'')
   return match?'https://raw.githubusercontent.com/'+match[1]+'/'+match[2]+'/'+match[3]:''
 }

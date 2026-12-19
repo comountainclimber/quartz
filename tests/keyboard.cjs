@@ -25,7 +25,7 @@ const {chromium}=require('playwright')
   for(const system of ['GB','GBC']){
    await p.locator('#system').selectOption(system)
    await p.locator('input[type=search]').fill('Pulse')
-   await p.locator('article').filter({has:p.getByText('Pulse',{exact:true})}).locator('.tile').click()
+   await p.locator('article').filter({has:p.getByText(system==='GB'?'Pulse':'Pulse Color',{exact:true})}).locator('.tile').click()
    await p.locator('dialog [data-play]').click()
    await p.waitForFunction(s=>window.quartzStats?.system===s&&quartzStats.frames>12,system)
    const canvas=p.locator('#player canvas')

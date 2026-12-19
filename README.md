@@ -21,6 +21,31 @@ Quartz is a retro game library and player built with Rust and WebAssembly. Pick 
 
 Want to see how a 24 KB cartridge works? [Read the source for Orbit](homebrew/orbit.py) or try [Pulse on Game Boy and Game Boy Color](homebrew/Pulse.md).
 
+## Make your own Quartz cartridge
+
+<table>
+  <tr>
+    <td align="center"><a href="https://quartz-pearl-three.vercel.app/?game=0190b3eec53269dcf73587162f91e0a0fe89ec1ac023c8d0c8030cd739f4be41"><img height="156" src="apps/web/art/originals/orbit.png" alt="Play Orbit on NES"></a></td>
+    <td align="center"><a href="https://quartz-pearl-three.vercel.app/?game=5619535d61f81a824e8665b1bed1c325fb5fdf3a4a4ca692ad0916964f5dd27d"><img height="156" src="apps/web/art/originals/pulse.png" alt="Play Pulse on Game Boy"></a></td>
+    <td align="center"><a href="https://quartz-pearl-three.vercel.app/?game=16d39c6ed03693a4a25eb619105223c600530d61f0da09887cf4f8987202eb22"><img height="156" src="apps/web/art/originals/pulse-color.png" alt="Play Pulse Color on Game Boy Color"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="homebrew/orbit.py">Orbit · NES</a></td>
+    <td align="center"><a href="homebrew/pulse.py">Pulse · GB</a></td>
+    <td align="center"><a href="homebrew/Pulse.md">Pulse Color · GBC</a></td>
+  </tr>
+</table>
+
+Try **Rush**, a playable remix of Pulse. From the root of a [local checkout](#run-locally), run this command with Python 3.9+ and the standard library.
+
+```sh
+python3 homebrew/starter.py
+```
+
+Drag `target/cartridges/Rush.gbc` onto the [Quartz library](https://quartz-pearl-three.vercel.app/#library) in a desktop browser. Choose **Rush → Play game**, press <kbd>Enter</kbd> and catch the first diamond in the center. Tap left for the second. Your import stays in this browser.
+
+Change the lane sequence, title or colors in [starter.py](homebrew/starter.py) and rebuild. The [cartridge guide](homebrew/MAKE.md) includes a second course, source maps and tests. Working with a coding agent? Start with [AGENTS.md](homebrew/AGENTS.md) and the [builder](homebrew/agents/builder.md) and [playtester](homebrew/agents/playtester.md) briefs.
+
 ## Pick a system
 
 | | Systems |

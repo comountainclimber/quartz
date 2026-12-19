@@ -85,8 +85,6 @@ body { background:var(--ink); margin:0; color:var(--text); font:16px/1.5 var(--f
 #quartz .tile {padding:0;background:transparent;border:none;text-align:left;display:block;width:100%;font-size:16px}
 #quartz .cover {display:block;width:100%;aspect-ratio:1.5;border-radius:var(--radius);background-color:#232634;transition:transform .2s;box-shadow:0 3px 8px #0002}
 #quartz .tile:hover .cover {transform:translateY(-3px)}
-#quartz .demo {background:url('./art/orbit.png') right center/cover;display:grid;place-items:center;image-rendering:pixelated}
-#quartz .demo img {width:72%;filter:drop-shadow(0 2px 5px #00163a)}
 #quartz .tile strong {display:block;margin-top:11px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;letter-spacing:-.3px;font-weight:610}
 #quartz small {display:block;color:var(--dim);font-size:14px;font-weight:450}
 #quartz .shelf article:nth-child(6) {display:none}
@@ -207,7 +205,6 @@ body { background:var(--ink); margin:0; color:var(--text); font:16px/1.5 var(--f
 #quartz .grid:has(.box) .cover {aspect-ratio: .71; border-radius:9px}
 #quartz .cover.box {object-fit:contain; background:#161921; image-rendering:auto}
 #quartz .tile img.box {height:auto;box-shadow:0 2px 9px #0004}
-#quartz .grid:has(.box) .demo {background-position:76% center}
 #quartz .tile small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quartz .tile:focus-visible {border-radius:8px}
 #quartz dialog:has(.game-detail .box) {max-width:min(92vw,780px);max-height:88dvh}
@@ -571,4 +568,41 @@ body:has(#quartz dialog[open]) {overflow:hidden}
 }
 @media(display-mode:standalone){
   #quartz {padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+}
+
+/* Quartz Originals • preserve the different cartridge box proportions. */
+#quartz .originals h2 {display:flex;align-items:center;gap:8px}
+#quartz .originals h2 img {width:26px;height:26px}
+#quartz .original-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+#quartz .original {--tint:#504034;display:grid;grid-template-columns:44% minmax(0,1fr);align-items:center;gap:clamp(14px,1.5vw,24px);padding:clamp(14px,1.35vw,23px);background:radial-gradient(ellipse at 10% 45%,var(--tint),transparent 71%),#161820;border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--line)}
+#quartz .original-pulse {--tint:#233e69}
+#quartz .original-pulse-color {--tint:#612041}
+#quartz .original .jacket {background:none;border:0;padding:0;min-width:0;width:100%;height:100%}
+#quartz .original .jacket img {display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 9px 15px #0006,0 2px 0 #fff3}
+#quartz .original-orbit .jacket img {width:74%}
+#quartz .original small {font-size:11px;color:#c5c8db;letter-spacing:.09em;font-weight:700;text-transform:uppercase}
+#quartz .original h3 {font-size:clamp(21px,1.8vw,28px);line-height:1.1;letter-spacing:-.7px;margin:5px 0 8px}
+#quartz .original p {font-size:14px;color:#cdd0e2;line-height:1.4;margin:0;max-width:20ch;text-wrap:pretty}
+#quartz .original .buttons {margin:16px 0 3px;gap:9px}
+#quartz .original .buttons .primary {font-size:14px;gap:6px;min-height:38px;padding:0 15px}
+#quartz .original .buttons .icon {width:38px;min-height:38px;padding:0;background:transparent}
+#quartz .original .buttons svg {width:17px;height:17px}
+@media(max-width:1080px) and (min-width:721px){
+ #quartz .original {grid-template-columns:1fr;text-align:center;gap:16px}
+ #quartz .original .jacket {height:clamp(145px,18vw,185px)}
+ #quartz .original .jacket img {height:100%;width:auto}
+ #quartz .original .buttons {justify-content:center}
+ #quartz .original p {margin:auto}
+}
+@media(max-width:720px){
+ #quartz .originals .row {flex-wrap:wrap;gap:6px}
+ #quartz .originals .row a {font-size:13px}
+ #quartz .original-list {grid-template-columns:1fr;gap:12px}
+ #quartz .original {grid-template-columns:min(42%,155px) minmax(0,1fr)}
+ #quartz .original p {font-size:13px}
+ #quartz .original .buttons {margin-top:12px}
+}
+@media(max-width:380px){
+ #quartz .original {grid-template-columns:39% minmax(0,1fr);padding:12px;gap:12px}
+ #quartz .original .buttons .primary {padding:0 10px}
 }

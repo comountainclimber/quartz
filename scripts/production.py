@@ -56,7 +56,7 @@ def build():
     # Cache only the application, native metadata, and the public demo set.
     offline=sorted(key for key in expected if key.endswith(('.js','.wasm','.css','.webmanifest'))
         or key in ('index.html','brand/monolith.svg','art/orbit.png','art/orbit-word.png',config['metadata'])
-        or key.startswith('icon-'))
+        or key.startswith(('icon-','art/originals/')))
     offline=[key for key in offline if not key.startswith('compat/')]
     offline.extend(config['origin']+'/'+config['objects'][key] for key in ('Orbit.nes','Pulse.gb','Pulse.gbc','catalog.json'))
     version=hashlib.sha256()

@@ -35,6 +35,8 @@ compat/snes9x.js
 compat/snes9x.wasm
 brand.html brand.js pkg/quartz.js pkg/quartz_bg.wasm
 art/orbit-word.png art/orbit.png art/recent.svg art/controls.svg art/quartz.svg
+originals.js art/originals/orbit.png art/originals/pulse.png art/originals/pulse-color.png
+art/originals/orbit-screen.png art/originals/pulse-screen.png art/originals/pulse-color-screen.png
 art/console.svg art/posters.js Orbit.nes Pulse.gb Pulse.gbc
 """.split()
 FILES+=['brand/'+key+'.svg' for key in ['01','01a','01b','01c','01d','01e','02','03','04','05','monolith']]
