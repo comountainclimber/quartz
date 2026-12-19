@@ -16,6 +16,7 @@ for(const id of ids){
 }
 console.log(ids.size,'public preview records')
 const samples=[
+  [Object.entries(read('metadata')).find(([,g])=>g.homebrew&&g.title==='Tobu Tobu Girl Deluxe')[0],'Tobu Tobu Girl Deluxe','catalog'],
   ['2cdcec8a9f0cb6e36337f3ee39d8ad105dc8afa6ba1c02d466e8f5b771f9a162','GoldenEye 007','catalog'],
   ['ddede0136a25cd28db5f690b5f9d54a1a8e39fbe0a40c54c4e89c65ce83a6c02','Out Run','catalog'],
   [read('objects').objects['Orbit.nes'].split('.')[0],'Orbit','catalog'],

@@ -6,7 +6,7 @@ export function remoteEntry(row) {
   if(!entry)return null
   const [ext,size]=entry
   return {...row,source:'r2',filename:row.title+'.'+ext,bytes:size,
-    tags:['Cloud library'],unavailable:row.compatibility}
+    tags:row.homebrew?['Cloud library','Homebrew']:['Cloud library'],unavailable:row.compatibility}
 }
 
 async function range(key,start,length,signal,progress){

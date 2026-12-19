@@ -1,6 +1,6 @@
 """Build the public app from checked-in files. No access to private/ is needed."""
 from pathlib import Path
-import hashlib, json, shutil
+import hashlib, json, re, shutil
 from stage_web import ROOT, FILES, WEB
 
 def build():
@@ -23,6 +23,12 @@ def build():
         meta=json.loads((src/'metadata.json').read_text())
         extra=set()
         for key in library['files']:
+            if meta[key].get('homebrew'):
+                for field,ext in [('imageSource','webp'),('screenSource','png')]:
+                    name=meta[key][field]
+                    if not re.fullmatch(r'\./art/homebrew/[a-f0-9]{20}\.'+ext,name):
+                        raise ValueError('Invalid homebrew media path')
+                    copy(WEB/name,name[2:])
             discs=meta[key].get('discs')
             if discs:
                 if discs[0]!=key or len(set(discs))!=len(discs) or meta[key]['system']!='PS1':

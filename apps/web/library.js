@@ -165,7 +165,7 @@ function details(game) {
   const info = pref(game)
   const fields = [['Released',game.year],['Developer',game.developer],['Publisher',game.publisher],['Genre',game.genre],['Players',game.players],['Cartridge',game.source==='demo'?game.bytes.toLocaleString()+' bytes':null],['Series',game.franchise],['Region',game.region],
     ['Space key','Button '+spaceButton(game.system,game.id)[1]],['Edition',game.tags?.filter(t=>t!==game.region).join(' • ')],['Played',info.played?new Date(info.played).toLocaleDateString()+' · '+info.playCount+' session'+(info.playCount===1?'':'s')+' · '+duration(info.playtime):null]]
-  const links=[...(game.sources||[]),game.imageSource,game.titleSource,game.screenSource].filter(url=>url?.startsWith('https://'))
+  const links=[...(game.sources||[]).filter(url=>url!==game.artSource),game.imageSource,game.titleSource,game.screenSource].filter(url=>url?.startsWith('https://'))
     .map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(game.source==='demo'?'Cartridge source':url===game.imageSource?'Box art':url===game.titleSource?'Title screen':url===game.screenSource?'Screenshot':'Source '+(i+1))+' ↗</a>').join('')
   const art=game.cover
     ? '<img class="cover box" src="./_local/cover/'+game.id+'" alt="'+esc(game.title)+' box cover" data-art="'+game.id+'">'
@@ -181,7 +181,7 @@ function details(game) {
     '<button data-info="'+g.id+'">'+thumbnail(g)+'<span>'+esc(g.title)+'<small>'+esc([g.system,g.year].filter(Boolean).join(' · '))+'</small></span></button>'
   ).join('')+'</div></section>':''
   const context=game.history?'<section class="history"><h3>History</h3><p>'+esc(game.history)+
-    (game.historySource?.startsWith('https://')?' <a target="_blank" rel="noopener noreferrer" aria-label="History source" href="'+esc(game.historySource)+'">Source ↗</a>':'')+'</p></section>':''
+    (game.historySource?.startsWith('https://')||game.historySource==='./compat/notices/'+game.id+'.txt'?' <a target="_blank" rel="noopener noreferrer" aria-label="History source" href="'+esc(game.historySource)+'">Source ↗</a>':'')+'</p></section>':''
   dialog(game.title,'<div class="game-detail"><div class="detail">'+art+screen+'</div><div class="info">'+
     '<small class="console-label">'+esc(consoles[game.system])+'</small>'+
     (game.system==='N64'?'<p class="bios">'+esc(n64Notice(game.id))+' Save states and rewind are unavailable. Use the left stick to move and the right stick for C buttons.</p>':'')+
@@ -197,7 +197,8 @@ function details(game) {
     '<dl>'+fields.filter(([,v])=>v).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+
     '<div class="buttons">'+playButton(game)+friendsButton(game)+heart(game)+collectionAction+(game.source==='local'?'<button class="remove">Remove</button>':'')+'</div>'+context+'</div></div>'+
     '<details><summary>Edition &amp; sources</summary><p>'+esc(game.filename)+'</p>'+
-    (game.source==='demo'?'<div class="references"><a href="'+game.imageSource+'" target="_blank" rel="noopener">Box art ↗</a><a href="'+game.screenSource+'" target="_blank" rel="noopener">Screenshot ↗</a></div>':'')+
+    (game.homebrew?'<p>'+(game.artSource?'<a target="_blank" rel="noopener noreferrer" href="'+esc(game.artSource)+'">'+esc(game.artCredit)+' ↗</a>':esc(game.artCredit))+' · '+(game.capture?'Captured in Quartz at frame '+game.capture.frame:'Image from the RetroBrews archive')+'</p>':'')+
+    (game.source==='demo'||game.homebrew?'<div class="references"><a href="'+esc(artwork(game.imageSource))+'" target="_blank" rel="noopener">Box art ↗</a><a href="'+esc(artwork(game.screenSource))+'" target="_blank" rel="noopener">Screenshot ↗</a></div>':'')+
     (game.readme?'<p><a href="./compat/notices/'+game.id+'.txt" target="_blank" rel="noopener">Original author documentation ↗</a></p>':'')+
     (game.license?'<p>'+esc(game.license)+'</p>':'')+(game.notice?'<details><summary>Author notes and license</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(game.notice)+'</p></details>':'')+
     (game.note?'<p>'+esc(game.note)+'</p>':'')+(links?'<div class="references">'+links+'</div>':'')+'</details>'+more,game)
@@ -312,7 +313,7 @@ async function launch(game,invite=false) {
     dialog('Could not start game','<p>'+esc(e.message)+'</p>')
   }
 }
-const all=()=>view==='favorites'?[...games.values(),...[...online.values()].filter(g=>pref(g).favorite)]:[...games.values()]
+const all=()=>view==='homebrew'?[...games.values()].filter(g=>g.homebrew):view==='favorites'?[...games.values(),...[...online.values()].filter(g=>pref(g).favorite)]:[...games.values()]
 const recent=()=>all().filter(g=>pref(g).played).sort((a,b)=>pref(b).played-pref(a).played)
 function grid(items,query) {
   const data=items.map(({sources,note,imageSource,screenSource,history,historySource,description,...g})=>({...g,...pref(g)}))
@@ -320,7 +321,7 @@ function grid(items,query) {
 }
 const previews=new Set()
 const collections=()=>[...new Set(all().flatMap(game=>pref(game).lists||[]))].sort((a,b)=>a.localeCompare(b))
-const shuffleButton=()=>'<button data-shuffle>'+icon('shuffle')+'Surprise me</button>'
+const shuffleButton=()=>'<button data-shuffle aria-label="Surprise me">'+icon('shuffle')+'Surprise me</button>'
 const countLabel=n=>n+' game'+(n===1?'':'s')
 function duration(ms) {
   const m=Math.floor(ms/60000)
@@ -434,6 +435,13 @@ function originalShelf(){
   </section>`
 }
 let stopSpotlight
+function homebrewShelf(){
+  const titles=['Tobu Tobu Girl Deluxe','Nova The Squirrel','Waternet','Old Towers','Petris','Europa rescue!']
+  const games=all().filter(g=>g.homebrew && !g.unavailable)
+  const picks=titles.map(t=>games.find(g=>g.title===t)).filter(Boolean)
+  const selection=[...new Set([...picks,...games])].slice(0,6)
+  return selection.length?row('Homebrew',selection,'homebrew'):''
+}
 function home() {
   const picks=lineup(all())
   const game=all().find(g=>g.source==='demo' && g.filename==='Orbit.nes')
@@ -450,7 +458,7 @@ function home() {
   }
   const actions=g=>(g.source==='catalog'?'<button class="primary" data-info="'+g.id+'">'+icon('info')+'Game details</button>':playButton(g,true))+heart(g)+(g.source==='catalog'?'':'<button class="icon" aria-label="Game details" title="Game details" data-info="'+g.id+'">'+icon('info')+'</button>')
   // Lead with small cartridges and give each console a turn before repeating.
-  const eligible=all().filter(g=>g.source==='r2'&&!g.unavailable&&!g.firmware&&!g.noArt&&
+  const eligible=all().filter(g=>g.source==='r2'&&!g.demoOnly&&!g.archiveScreen&&!g.unavailable&&!g.firmware&&!g.noArt&&
     g.title&&g.system&&g.year&&g.genre&&(g.developer||g.publisher)&&g.description?.trim()&&artwork(g.imageSource))
     .sort((a,b)=>a.bytes-b.bytes)
   const first=new Map()
@@ -463,7 +471,9 @@ function home() {
   main.innerHTML=(picks.length?carousel:game?'<div class="banner"><div class="headline"><div class="metadata">'+icon('cart')+'NES <b></b> ARCADE <b></b> HOMEBREW</div>'+
     '<h1><img src="./art/orbit-word.png" alt="Orbit"></h1><p>Dodge meteors and collect stars in a high-speed flight through deep space.</p>'+
     '<div class="buttons">'+actions(game)+'</div></div></div>':'')+
-    (latest.length?resumeShelf(latest):'')+systemShelf()+personalShelf()+originalShelf()+
+    (latest.length?resumeShelf(latest):'')+systemShelf()+personalShelf()+
+    (picks.length&&media?.hasClassics?row('Classics',picks.slice(0,6).map(p=>p.game),'classics'):'')+
+    originalShelf()+homebrewShelf()+
     (instant.length?row('Play instantly',instant.splice(0,6),'library?tags=Cloud%20library',true):'')+
     (featured.length?row('Explore games',featured,'library'):'')+
     '<section><h2>Quick access</h2>'+shortcuts()+'</section>'
@@ -500,14 +510,14 @@ function library() {
   if(!groups.includes(selected.list)) delete selected.list
   const decades=[...new Set(opts('year').map(y=>String(Math.floor(y/10)*10)))].sort()
   const groupsPerSeries=new Map()
-  for(const {franchise,title} of games.values()){
+  for(const {franchise,title} of all()){
     if(!franchise)continue
     if(!groupsPerSeries.has(franchise))groupsPerSeries.set(franchise,new Set())
     groupsPerSeries.get(franchise).add(title)
   }
   const series=[...groupsPerSeries.keys()].filter(f=>groupsPerSeries.get(f).size>1).sort()
   if(!series.includes(selected.franchise)) delete selected.franchise
-  main.innerHTML='<div class="row top"><h1>'+({favorites:'Favorites',library:'Library',recent:'Recently played'})[view]+' <small id="count" role="status"></small></h1>'+
+  main.innerHTML='<div class="row top"><h1>'+({favorites:'Favorites',homebrew:'Homebrew',library:'Library',recent:'Recently played'})[view]+' <small id="count" role="status"></small></h1>'+
     shuffleButton()+'<label class="search">'+icon('search')+'<input type="search" aria-label="Search games" placeholder="Game, studio or year" value="'+esc(search)+'"></label></div>'+
     '<div class="filters">'+filter('system','All systems',opts('system'))+(genres.length?filter('genre','All genres',genres):'')+
     (decades.length?filter('decade','All decades',decades):'')+(series.length?filter('franchise','All series',series):'')+
@@ -521,13 +531,13 @@ function library() {
 function results() {
   const sort=selected.sort||(view==='recent'?'recent':'title')
   const items=selected.list?all().filter(g=>pref(g).lists?.includes(selected.list)):all()
-  const [count,alphabet,html]=grid(items,{...selected,view,search,letters,sort})
+  const [count,alphabet,html]=grid(items,{...selected,view:view==='homebrew'?'library':view,search,letters,sort})
   const active=new Set(alphabet)
   $('.letters').innerHTML=['All',...'#ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>'<button data-letter="'+c+'" aria-pressed="'+(c===(letters||'All'))+'" '+(c!=='All'&&!active.has(c)?'disabled':'')+'>'+c+'</button>').join('')
   $('#count').textContent=count
   $('[data-shuffle]').disabled=!count
   $('.results').innerHTML=count?'<div class="grid">'+html+'</div>':
-    '<div class="empty"><h2>'+(view==='favorites'&&!all().some(g=>pref(g).favorite)?'Tap a heart to save a favorite':view==='recent'&&!recent().length?'Your play history will appear here':'No games found')+'</h2><button data-go="library">'+(search||letters||Object.values(selected).some(Boolean)?'Clear filters':'Browse library')+'</button></div>'
+    '<div class="empty"><h2>'+(view==='favorites'&&!all().some(g=>pref(g).favorite)?'Tap a heart to save a favorite':view==='recent'&&!recent().length?'Your play history will appear here':'No games found')+'</h2><button data-go="'+(view==='homebrew'?'homebrew':'library')+'">'+(search||letters||Object.values(selected).some(Boolean)?'Clear filters':'Browse library')+'</button></div>'
   if(view==='favorites')classicArt(main)
   posters(main,{get:id=>lookup(games,id)})
 }
@@ -540,7 +550,7 @@ function render() {
   rails?.disconnect()
   for(const url of previews)URL.revokeObjectURL(url)
   previews.clear()
-  document.querySelectorAll('#quartz nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(view==='recent'?'library':view)?'page':'false'))
+  document.querySelectorAll('#quartz nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(view==='recent'||view==='homebrew'?'library':view)?'page':'false'))
   if(view==='classics'){
     main.innerHTML='<div class="empty">Loading classics…</div>'
     loadClassics(media,games).then(rows=>{
@@ -552,6 +562,7 @@ function render() {
 }
 function route() {
   const [page,query]=location.hash.slice(1).split('?')
+  if(page==='homebrew'||(view==='homebrew'&&page==='library'&&!query))reset()
   view=page
   if(view==='classics' && media?.hasClassics){
     classicParams=query?new URLSearchParams(query):null
@@ -566,12 +577,12 @@ function route() {
     if(tag && all().some(g=>g.tags?.includes(tag)))selected.tags=tag
     history.replaceState(history.state,'',location.search+'#library')
   }
-  if(!['library','favorites','recent'].includes(view))view='home'
+  if(!['library','favorites','recent','homebrew'].includes(view))view='home'
   modal.close();render();window.scrollTo(0,0)
 }
 function find() {
   if(view==='classics'){$('.search input')?.focus();return}
-  if(view!=='library'){reset();history.pushState(null,'','#library');route()}
+  if(view!=='library'&&view!=='homebrew'){reset();history.pushState(null,'','#library');route()}
   $('.search input').focus();$('.search input').select()
 }
 function bind() {
@@ -600,7 +611,7 @@ function bind() {
     if(action.close!==undefined)modal.close()
     if(action.organize)organize(games.get(action.organize))
     if(action.shuffle!==undefined){
-      const shelf=target.closest('[data-instant]')
+      const shelf=target.closest('section')?.querySelector('.shelf')
       const pool=shelf?[...shelf.querySelectorAll('.tile')].map(tile=>games.get(tile.dataset.info)):view==='home'?all():[...main.querySelectorAll('.results .tile')].map(tile=>lookup(games,tile.dataset.info))
       const playable=pool.filter(g=>!g.unavailable)
       const choices=playable.length?playable:pool
@@ -671,6 +682,8 @@ function bind() {
   }
 }
 async function init() {
+  // Wait for navigation before loading any game in a speculative browser prerender.
+  if(document.prerendering)await new Promise(resolve=>document.addEventListener('prerenderingchange',resolve,{once:true}))
   setupInstallation(dialog,release)
   try {
     await ready
@@ -700,7 +713,14 @@ async function init() {
     for(const game of await getAll('entries')) if(!games.has(game.id)||catalog.has(game.id))registerImport({system:"NES",...game})
     for(const p of await getAll('prefs')) preferences.set(p.id,p)
   } catch {db=null;issues.push('Storage unavailable. Changes last for this session.')}
-  const requested=new URLSearchParams(location.search).get('game')
+  const url=new URL(location.href)
+  const requested=url.searchParams.get('game')
+  const direct=url.searchParams.get('play')==='1'
+  if(direct){
+    // Consume the launch request once. Reloading must not repeat a disc download.
+    url.searchParams.delete('play')
+    history.replaceState(history.state,'',url)
+  }
   const id=/^[a-f0-9]{64}$/i.test(requested)?requested.toLowerCase():null
   if(media?.hasClassics){
     $('nav a[href="#library"]').insertAdjacentHTML('afterend','<a href="#classics">'+icon('cart')+'Classics</a>')
@@ -719,7 +739,11 @@ async function init() {
     else issues.unshift('This invite link is not valid.')
   }else if(requested!==null){
     const game=lookup(games,id)
-    if(shareable(game))details(game)
+    if(direct && window.top===window && game?.source==='r2' && !game.unavailable &&
+        (!game.firmware||dspGames.has(id)) && (!['GBA','PS1'].includes(game.system)||hasReplacement(game.system))){
+      setGameParam(null)
+      launch(game)
+    }else if(shareable(game))details(game)
     else {
       setGameParam(null)
       issues.unshift('This game link is unavailable.')
