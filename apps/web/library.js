@@ -62,8 +62,45 @@ async function update(game, change) {
     await txn(['prefs'],'readwrite',s => s('prefs').put(value,game.id))
   } catch { notify('Could not save your changes. Check browser storage space.') }
 }
-function dialog(title, body) {
-  $('.inside').innerHTML = '<button class="icon x" aria-label="Close" data-close>'+icon('close')+'</button><h2 id="dialog-title">'+esc(title)+'</h2>'+body
+// Only public catalog IDs belong in URLs. Never expose a private import's fingerprint.
+function shareable(game) {
+  return game && (catalog.has(game.id) || demos.has(game.id) || online.has(game.id))
+}
+function setGameParam(id) {
+  const url=new URL(location.href)
+  if(!id&&!url.searchParams.has('game'))return
+  if(id)url.searchParams.set('game',id)
+  else url.searchParams.delete('game')
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+}
+modal.addEventListener('close',()=>{if(!modal.open)setGameParam(null)})
+
+async function shareGame(button,game) {
+  // Leave searches, collections, and other URL parameters on this device.
+  const url=new URL('./',location.href)
+  url.searchParams.set('game',game.id)
+  if(navigator.share)try {
+    await navigator.share({title:game.title+' · Quartz',url:url.href})
+    return
+  } catch(error) {
+    if(error.name==='AbortError')return
+  }
+  try {
+    await navigator.clipboard.writeText(url.href)
+    const label=button.querySelector('span')
+    label.textContent='Copied!'
+    setTimeout(()=>{label.textContent=navigator.share?'Share':'Copy link'},2000)
+  } catch {
+    if(button.isConnected && modal.open)window.prompt('Copy this game link',url.href)
+  }
+}
+function dialog(title, body, game) {
+  const link=shareable(game)
+  setGameParam(link?game.id:null)
+  const share=link?'<button data-share>'+icon('share')+'<span aria-live="polite">'+(navigator.share?'Share':'Copy link')+'</span></button>':''
+  $('.inside').innerHTML = '<div class="dialog-heading"><h2 id="dialog-title">'+esc(title)+'</h2>'+share+
+    '<button class="icon x" aria-label="Close" data-close>'+icon('close')+'</button></div>'+body
+  if(link)$('[data-share]').onclick=e=>shareGame(e.currentTarget,game)
   if(!modal.open) modal.showModal()
   modal.scrollTop=0
   const action=modal.querySelector('[data-play]:enabled')
@@ -144,7 +181,7 @@ function details(game) {
     '<dl>'+fields.filter(([,v])=>v).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+
     '<div class="buttons">'+playButton(game)+heart(game)+collectionAction+(game.source==='local'?'<button class="remove">Remove</button>':'')+'</div>'+context+'</div></div>'+
     '<details><summary>Edition &amp; sources</summary><p>'+esc(game.filename)+'</p>'+
-    (game.note?'<p>'+esc(game.note)+'</p>':'')+(links?'<div class="references">'+links+'</div>':'')+'</details>'+more)
+    (game.note?'<p>'+esc(game.note)+'</p>':'')+(links?'<div class="references">'+links+'</div>':'')+'</details>'+more,game)
   if($('.game-screen')) $('.game-screen').onerror=e=>e.target.remove()
   posters(modal,games)
   if($('.remove')) $('.remove').onclick = () => {
@@ -459,7 +496,7 @@ function route() {
     const system=params.get('system'),tag=params.get('tags')
     if(system && all().some(g=>g.system===system))selected.system=system
     if(tag && all().some(g=>g.tags?.includes(tag)))selected.tags=tag
-    history.replaceState(null,'','#library')
+    history.replaceState(history.state,'',location.search+'#library')
   }
   if(!['library','favorites','recent'].includes(view))view='home'
   modal.close();render();window.scrollTo(0,0)
@@ -598,14 +635,24 @@ async function init() {
     for(const game of await getAll('entries')) if(!games.has(game.id)||catalog.has(game.id))registerImport({system:"NES",...game})
     for(const p of await getAll('prefs')) preferences.set(p.id,p)
   } catch {db=null;issues.push('Storage unavailable. Changes last for this session.')}
+  const requested=new URLSearchParams(location.search).get('game')
+  const id=/^[a-f0-9]{64}$/i.test(requested)?requested.toLowerCase():null
   if(media?.hasClassics){
     $('nav a[href="#library"]').insertAdjacentHTML('afterend','<a href="#classics">'+icon('cart')+'Classics</a>')
-    if([...preferences.values()].some(p=>p.online&&p.favorite)){
-      try{await loadClassics(media,games)}catch{issues.push('Online favorites unavailable.')}
+    if((id&&!games.has(id)) || [...preferences.values()].some(p=>p.online&&p.favorite)){
+      try{await loadClassics(media,games)}catch{issues.push('Could not load Classics. Check your connection and try again.')}
     }
   }
   for(const game of games.values())game.franchise ||= franchise(game.title)
   bind();route()
+  if(requested!==null){
+    const game=lookup(games,id)
+    if(shareable(game))details(game)
+    else {
+      setGameParam(null)
+      issues.unshift('This game link is unavailable.')
+    }
+  }
   if(issues.length)notify(issues.join(' '))
 }
 init()

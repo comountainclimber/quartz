@@ -162,7 +162,7 @@ export function onlineDetails(game,ui,original=false){
     (database?'<a target="_blank" rel="noopener noreferrer" href="'+database+'">LaunchBox ↗</a>':'')+'</div></div></div>'+
     '<div class="classic-stage"><button class="primary" data-online>'+icon('play')+'Start online</button></div>'+
     '<div class="buttons">'+heart(game)+'<button class="restart" hidden>Reload game</button><button data-close>Close game</button></div>'+
-    '<p>'+controls+'</p><small>Internet Archive loads the game when you start. Quartz save states and key mappings apply only to local games.</small></div>')
+    '<p>'+controls+'</p><small>Internet Archive loads the game when you start. Quartz save states and key mappings apply only to local games.</small></div>',game)
   const media=modal.querySelector('.classic-media')
   media.append(picture(game,false,src=>{
     media.querySelector('.classic-snap')?.remove()
