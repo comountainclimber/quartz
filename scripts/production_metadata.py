@@ -44,6 +44,13 @@ def main():
         if g.get('system')=='GENESIS' and g['title']=='Sonic The Hedgehog 2':
             row['screenSource']=row['screenSource'].replace('%20%28Sonic%20Compilation%20~%20Sonic%20Classics%29.png','.png')
         extra[key]=row
+    # Direct-play expansions were released separately from the original media lists.
+    current=DEST/'metadata.json'
+    if current.exists() and (DEST/'library.json').exists():
+        live=load(DEST/'library.json')['files']
+        for key,row in load(current).items():
+            if key in live and row.get('title') and row.get('system'):
+                extra.setdefault(key,row)
     export('metadata.json',extra)
     # Server-rendered share pages also need fields normally loaded by the browser from R2.
     export('preview-catalog.json',{key:{k:row[k] for k in ('title','system','year','description') if row.get(k)}

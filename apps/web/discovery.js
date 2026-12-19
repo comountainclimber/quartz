@@ -59,6 +59,10 @@ function portable(sega){
     bevel(49,16,4,4,sega?'86b1ff':chalk)+rect(44,12,4,1,rose)+rect(8,25,3,1,grey)+vents(45,25,3,3,shadow)
 }
 const machines={
+  ARCADE:()=>bevel(13,1,30,38,shadow)+rect(15,2,26,6,rose)+rect(16,10,24,16,ink)+
+    rect(18,12,20,12,'484793')+rect(24,18,8,2,mint)+rect(21,20,3,2,mint)+
+    bevel(10,27,36,7,grey)+rect(17,24,2,6,ink)+rect(16,23,4,3,rose)+
+    rect(30,29,4,2,rose)+rect(37,29,4,2,mint)+rect(26,35,5,2,ink),
   PS1:()=>bevel(5,7,46,28,shadow)+bevel(5,5,46,23,grey)+bevel(15,5,26,22,chalk)+
     bevel(8,18,5,5,mint)+bevel(43,18,5,5,chalk)+rect(26,12,4,5,rose)+[11,31].map(x=>bevel(x,29,14,5,ink)).join(''),
   DC:()=>bevel(9,6,38,30,grey)+bevel(9,4,38,24,chalk)+bevel(15,6,26,19,'c5c3de')+

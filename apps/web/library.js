@@ -182,6 +182,7 @@ function details(game) {
     '<dl>'+fields.filter(([,v])=>v).map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+
     '<div class="buttons">'+playButton(game)+heart(game)+collectionAction+(game.source==='local'?'<button class="remove">Remove</button>':'')+'</div>'+context+'</div></div>'+
     '<details><summary>Edition &amp; sources</summary><p>'+esc(game.filename)+'</p>'+
+    (game.license?'<p>'+esc(game.license)+'</p>':'')+(game.notice?'<p>'+esc(game.notice)+'</p>':'')+
     (game.note?'<p>'+esc(game.note)+'</p>':'')+(links?'<div class="references">'+links+'</div>':'')+'</details>'+more,game)
   if($('.game-screen')) $('.game-screen').onerror=e=>e.target.remove()
   posters(modal,games)
@@ -410,7 +411,7 @@ function home() {
     .sort((a,b)=>a.bytes-b.bytes)
   const first=new Map()
   for(const g of eligible)if(!first.has(g.system))first.set(g.system,g)
-  const instant=[...first.values(),...eligible.filter(g=>g!==first.get(g.system))]
+  const instant=[...first.values(),...eligible.filter(g=>g!==first.get(g.system))].slice(0,18)
   const carousel='<div class="banner spotlight" role="region" aria-label="Classic games" aria-roledescription="carousel">'+
     '<div class="feature" aria-atomic="true"></div><div class="reel">'+
     '<button data-rotate>'+icon('pause')+'</button><button data-step="-1" aria-label="Previous classic">'+icon('arrow')+'</button>'+

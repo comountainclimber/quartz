@@ -38,7 +38,8 @@ async function check(browser,g){
     await page.goto(app)
     await page.evaluate(async opts=>{
       const {play}=await import('./player.js')
-      await play({...opts,bytes:new Uint8Array(await (await fetch('/rom')).arrayBuffer()),onExit(){}})
+      const bios=opts.system==='GBA'?new Uint8Array(await (await fetch('/firmware/gba.bin')).arrayBuffer()):undefined
+      await play({...opts,bios,bytes:new Uint8Array(await (await fetch('/rom')).arrayBuffer()),onExit(){}})
     },{id,title,system,arcade})
     const result=await page.evaluate(async duration=>{
       const copy=document.createElement('canvas');copy.width=80;copy.height=60
@@ -82,4 +83,3 @@ async function check(browser,g){
     await Promise.all(Array.from({length:Number(process.env.JOBS||1)},async()=>{while(queue.length)await check(browser,queue.shift())}))
   }finally{await browser.close()}
 })()
-
