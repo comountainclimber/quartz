@@ -8,7 +8,7 @@
   --key-dark:color-mix(in srgb,var(--ice),#162756 48%);
   --key-radius:15px 7px 15px 7px
 }
-#quartz :is([id=import],.buttons button,.empty button,dialog .x,.rail-controls button,.groups button),
+#quartz :is(.buttons button,.empty button,dialog .x,.rail-controls button,.groups button),
 #quartz.guide .buttons a,
 #player :is(.p-top,.p-bottom,.p-menu) button {
   --base:var(--key-edge);
@@ -18,7 +18,7 @@
   font-weight:680;letter-spacing:-.015em;
   transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,color .14s ease
 }
-#quartz :is([id=import],.buttons button,.empty button,dialog .x,.rail-controls button,.groups button):enabled:hover,
+#quartz :is(.buttons button,.empty button,dialog .x,.rail-controls button,.groups button):enabled:hover,
 #quartz.guide .buttons a:hover,
 #player :is(.p-top,.p-bottom,.p-menu) button:enabled:hover {
   border-color:#7dffe080;
@@ -26,8 +26,6 @@
 }
 #quartz :is(.buttons .icon,dialog .x,.rail-controls button) {border-radius:50%}
 #quartz .buttons button.fav[aria-pressed=true] {color:#ff91ad;background:#401d34;border-color:#ff89a566}
-#quartz #import {border-radius:24px;padding-inline:16px 19px;gap:7px}
-#quartz #import svg {stroke-width:2.5}
 #quartz :is(.row.top,.row) [data-shuffle] {border-radius:24px}
 #quartz .filters select,#player .p-menu select,#quartz :is(.search,#memberships) input:not([type=checkbox]) {
   border-radius:12px;background-color:#11131e;border-color:#858ab33b;box-shadow:inset 0 2px 3px #03041444
@@ -51,7 +49,7 @@
   content:"";display:inline-block;margin-right:10px;border-left:11px solid currentColor;
   border-block:7px solid transparent;vertical-align:-1px
 }
-#quartz :is([id=import],.buttons button,.empty button,dialog .x,.rail-controls button,.groups button):enabled:active,
+#quartz :is(.buttons button,.empty button,dialog .x,.rail-controls button,.groups button):enabled:active,
 #quartz.guide .buttons a:active,
 #player :is(.p-top,.p-bottom,.p-menu) button:enabled:active,
 #player .p-touch button:enabled:active {

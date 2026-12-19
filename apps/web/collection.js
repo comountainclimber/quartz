@@ -47,7 +47,7 @@ export async function collection() {
     }
     for(const row of rows)Object.assign(row,extra[row.id])
     return rows.map(row=>({...row,filename:'Local copy required',source:'catalog',
-      tags:['Import to play'],unavailable:'Import your own copy to play this title. Your file stays on this device.'}))
+      tags:['Local copy required'],unavailable:'To play, close this window and drop your own copy onto the library. Your file stays on this device.'}))
   }
   if (release.origin || !local) return []
   const response = await read('catalog')

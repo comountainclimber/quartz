@@ -150,7 +150,6 @@ body { background:var(--ink); margin:0; color:var(--text); font:16px/1.5 var(--f
  #quartz header {height:auto;padding:17px 0 13px;display:grid;grid-template-columns:1fr auto}
  #quartz .brand {font-size:23px;gap:6px}
  #quartz .brand img {width:32px;height:32px}
- #quartz #import {font-size:13px;padding:0 12px;min-height:38px;gap:6px}
  #quartz nav {grid-row:2;grid-column:span 2;justify-content:space-around;font-size:14px;height:43px}
  #quartz nav a {gap:6px}
  #quartz nav svg {display:block;width:17px}
@@ -225,9 +224,6 @@ body { background:var(--ink); margin:0; color:var(--text); font:16px/1.5 var(--f
 /* Shared focus, navigation and collection controls */
 #quartz .brand {font-weight:735;letter-spacing:-1.15px}
 #quartz nav [aria-current=page] svg, #quartz .row a:hover svg {color:var(--ice)}
-#quartz #import {min-height:var(--tap);border-color:#ffffff24}
-#quartz #import:hover {border-color:#7dffe075}
-#quartz #import svg {color:var(--ice)}
 #quartz .metadata b {background:var(--violet)}
 #quartz .buttons .icon:not([aria-pressed=true]):hover {border-color:var(--violet)}
 #quartz .primary {font-weight:685}
@@ -268,7 +264,6 @@ body:has(#quartz dialog[open]) {overflow:hidden}
 }
 @media(max-width:720px) {
  #quartz .filters select:last-child:nth-child(odd) {grid-column:1/-1}
- #quartz #import {min-height:40px}
  #quartz .letters button {min-height:40px;min-width:38px}
  #quartz .banner {background-position:93% top}
  #quartz .grid {row-gap:24px}

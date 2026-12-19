@@ -91,7 +91,7 @@ function heart(game) {
   return '<button class="icon fav" data-fav="'+game.id+'" title="'+(on?'Remove from favorites':'Add to favorites')+'" aria-label="'+(on?'Remove from favorites':'Add to favorites')+'" aria-pressed="'+on+'">'+icon('heart')+'</button>'
 }
 function playButton(game,primary=false) {
-  if(game.source==='catalog')return '<button class="primary" data-import-title>Import ROM</button>'
+  if(game.source==='catalog')return ''
   if(game.unavailable)return '<button class="primary" disabled title="'+esc(game.unavailable)+'">Unavailable</button>'
   return '<button '+(primary?'id="play-game" ':'')+'class="primary" data-play="'+game.id+'">'+icon('play')+(['N64','DC','PS1'].includes(game.system)?'Try '+game.system:'Play game')+'</button>'
 }
@@ -148,6 +148,7 @@ function details(game) {
     }
   }
 }
+const importExtensions=new Set(['nes','gb','gbc','gba','sfc','smc','md','gen','bin','sms','gg','pce','a26','z64','n64','v64','iso','chd'])
 async function importGames(files) {
   if(importRunning || !files.length) return
   importRunning = true
@@ -155,7 +156,7 @@ async function importGames(files) {
   for(const file of files) {
     try {
       const ext=file.name.split('.').pop().toLowerCase()
-      if(!$('#rom-input').accept.split(',').includes('.'+ext))throw Error('Choose a cartridge, PS1 ISO or supported CHD.')
+      if(!importExtensions.has(ext))throw Error('Choose a cartridge, PS1 ISO or supported CHD.')
       const bios=ext==='gba'?await localFirmware('GBA'):undefined
       const disc=['iso','chd'].includes(ext)
       const limit=disc?1536:['z64','n64','v64'].includes(ext)?64:32
@@ -449,15 +450,12 @@ function bind() {
   $('#find').onclick=find
   $('#storage').onclick=storage
   $('#controller').onclick=controls
-  $('#import').onclick=()=>$('#rom-input').click()
-  $('#rom-input').onchange=e=>{importGames([...e.target.files]);e.target.value=''}
   modal.onclick=e=>{if(e.target===modal)modal.close()}
   document.getElementById('quartz').addEventListener('click',e=>{
     if(busy){e.preventDefault();return}
     const target=e.target.closest('button,a')
     if(!target)return
     const action=target.dataset
-    if(action.importTitle!==undefined){modal.close();$('#rom-input').click();return}
     if(action.close!==undefined)modal.close()
     if(action.organize)organize(games.get(action.organize))
     if(action.shuffle!==undefined){
