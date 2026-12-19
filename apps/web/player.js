@@ -1,3 +1,4 @@
+import { pocketIcon, bezel, touchDeck, wireDeck, shell } from './pocket.js'
 import { controllerView } from './controller-view.js'
 import { controls, assignable, keyLabel, padLabel } from './player-input.js'
 import { rewindBuffer } from './player-history.js'
@@ -75,7 +76,6 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
   const config=controls(system,actions)
   consumePad()
   let keys={...config.keys(),Space:spaceBit}
-  const touch=[[16,'↑'],[64,'←'],[32,'↓'],[128,'→'],...[4,8,2,1,256,512,1024,2048,4096,8192].map(bit=>mapping.find(item=>item[0]===bit)).filter(Boolean)]
   const states=machine.states()
   let slot=0,editing=null,rewindEnabled=states,fast=false,rewinding=false,previousBack=0
   const previews=new Map()
@@ -84,9 +84,10 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
   const history=rewindBuffer(machine,stats)
   const panel=document.createElement('section')
   panel.id='player'
+  shell(panel)
   panel.innerHTML=`
-    <div class="p-top"><button data-act="exit">‹ &nbsp; Library</button><strong></strong>
-    <div><button data-act="mute">Sound on</button><button data-act="full" aria-label="Fullscreen"><span>Fullscreen</span></button></div></div>
+    <div class="p-top"><button data-act="exit" aria-label="Library">${pocketIcon('exit')}<span>‹ &nbsp; Library</span></button><strong></strong><small class="p-console-id">${system}</small>
+    <div><button data-act="mute" aria-label="Mute sound">${pocketIcon('mute')}<span>Sound on</span></button><button data-act="full" aria-label="Fullscreen">${pocketIcon('full')}<span>Fullscreen</span></button></div></div>
     ${system==='N64'?`<svg aria-hidden="true" width="0" height="0" style="position:absolute">
       <defs><filter id="quartz-n64-tone" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
         <feComponentTransfer>
@@ -96,7 +97,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
         </feComponentTransfer>
       </filter></defs>
     </svg>`:''}
-    <div class="p-screen"><canvas aria-label="${consoles[system]} gameplay"></canvas>
+    <div class="p-housing"><div class="p-screen"><canvas aria-label="${consoles[system]} gameplay"></canvas>
       <div class="p-menu" hidden><section role="dialog" aria-label="Paused" class="p-main" aria-modal="true">
         <small><img src="./brand/01d.svg" width="24" height="24" alt=""> QUARTZ &nbsp; / &nbsp; ${consoles[system]}</small><h2>Paused</h2>
         <button data-act="resume">Resume</button>
@@ -127,6 +128,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
         <button data-act="back">Done</button>
       </section></div>
     </div>
+    ${bezel}</div>
     <div class="p-bottom">
       <div class="p-bindings"><div class="p-caption">${consoles[system]}</div>
       <span id="pad-hints" hidden></span><span id="key-hints"><span id="p-hints"></span> &nbsp; · &nbsp; Space &nbsp; <b id="space-key">${spaceName}</b>${threaded?'':' &nbsp; · &nbsp; F &nbsp; 2×'}${states?' &nbsp; · &nbsp; R &nbsp; Rewind':''}</span>
@@ -136,7 +138,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
         <button data-act="pause" aria-label="Pause"><span>Pause &nbsp; Esc</span></button>
       </div>
     </div>
-    <div class="p-touch">${touch.filter(([k])=>k!==4||!['SMS','GG'].includes(system)).map(([k,v])=>'<button aria-label="'+({16:'Up',32:'Down',64:'Left',128:'Right'}[k]||v)+'" data-bit="'+k+'">'+v+'</button>').join('')}</div>
+    ${touchDeck(system,actions)}
     <div class="p-boot" hidden role="status"></div>
     <div class="p-speed" hidden></div><output hidden></output>`
   const $=s=>panel.querySelector(s)
@@ -312,7 +314,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
       if(value)playtime+=performance.now()-playingSince
       else playingSince=performance.now()
     }
-    for(const el of panel.querySelectorAll('.p-top,.p-bottom,.p-touch'))el.inert=value
+    for(const el of panel.querySelectorAll('.p-top,.p-bottom,.p-touch,.p-trim'))el.inert=value
     stats.paused=value;machine.pause(value);menu.hidden=!value
     showInput()
     $('[data-act=pause] span').textContent=value?'Resume   Esc':'Pause   Esc'
@@ -473,6 +475,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
       submitFrame({input,count,keys:stick,x:pad?.axes[0]||0,y:pad?.axes[1]||0})
       return
     }
+    input|=buffered;buffered=0
     stats.dropped+=Math.max(0,due-4)
     try{
       for(let i=0;i<Math.min(4,due);i++){
@@ -512,11 +515,15 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
     try {
       switch(type){
         case 'pause':case 'resume':pause(!stats.paused);break
+        case 'shell':shell(panel,true);break
         case 'mute':
           if(!audio)return
           if(audio.state!=='running'){await audio.resume();gain.gain.value=.65}
           else gain.gain.value=gain.gain.value?0:.65
-          $('[data-act=mute]').textContent=gain.gain.value?'Sound on':'Muted';flush();break
+          $('[data-act=mute] span').textContent=gain.gain.value?'Sound on':'Muted'
+          $('[data-act=mute]').setAttribute('aria-label',gain.gain.value?'Mute sound':'Enable sound')
+          $('[data-act=mute]').classList.toggle('muted',!gain.gain.value)
+          flush();break
         case 'full':
           if(document.fullscreenElement)await document.exitFullscreen()
           else await panel.requestFullscreen()
@@ -598,10 +605,8 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
   })
   listen(panel,'pointerdown',e=>{
     if(audio?.state==='suspended')audio.resume().catch(()=>{})
-    const bit=Number(e.target.dataset.bit)
-    if(bit){e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,bit)}
   })
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(panel,event,e=>touches.delete(e.pointerId))
+  wireDeck(panel,listen,touches,bit=>{buffered|=bit&~0xf0})
   listen(window,'keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey)return
     if(editing){
