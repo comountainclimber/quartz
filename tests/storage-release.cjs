@@ -31,6 +31,8 @@ async function smoke(browser,dir){
   })
   await p.goto(app+'/')
   await p.locator('#play-game').waitFor()
+  assert.equal(await p.locator('header #import').count(),0)
+  assert.equal(await p.getByRole('button',{name:/import rom/i}).count(),0)
   assert.deepEqual(requests.slice().sort(),Object.values(objects).sort())
   await p.locator('#play-game').click()
   await p.waitForFunction(()=>window.quartzStats?.system==='NES' && quartzStats.frames>10)
@@ -42,12 +44,10 @@ async function smoke(browser,dir){
     await p.locator('#system').selectOption('N64')
     await p.locator('input[type=search]').fill('GoldenEye')
     await p.locator('article').filter({hasText:/GoldenEye/i}).first().locator('.tile').click()
-    const before=requests.length
-    const chooser=p.waitForEvent('filechooser')
-    await p.locator('dialog [data-import-title]').click()
-    await (await chooser).setFiles([])
-    assert.equal(requests.length,before)
-    console.log('Catalog search and local import picker passed')
+    await p.locator('dialog .unavailable').waitFor()
+    assert.equal(await p.locator('dialog [data-import-title]').count(),0)
+    assert.equal(await p.getByRole('button',{name:/import rom/i}).count(),0)
+    console.log('Catalog search and details passed without import buttons')
   }
   corrupt=true
   const failure=await p.evaluate(async()=>{
