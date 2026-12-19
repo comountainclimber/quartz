@@ -18,7 +18,7 @@ export function touchDeck(system,actions){
   const keys=bits=>bits.map(key).join('')
   const six=system==='GENESIS'||system==='N64'
   const faces=six?(system==='N64'?[512,1024,256,2,2048,1]:[512,1024,2048,1,2,256]):
-    names.has(512)?[1024,512,2,1]:system==='GG'||system==='SMS'?[1,2]:[2,1]
+    system==='SNES'?[512,1,1024,2]:names.has(512)?[1024,2,512,1]:system==='GG'||system==='SMS'?[1,2]:[2,1]
   const shoulders=keys([4096,...(['PS1','DC'].includes(system)?[2048,256]:[]),8192])
   return `<div class="p-touch">
     <div class="p-shoulders">${shoulders}</div>
@@ -48,7 +48,7 @@ export function wireDeck(panel,listen,touches,latch){
   const set=(id,bit)=>{
     if(bit===touches.get(id))return
     touches.set(id,bit)
-    if(bit)latch(bit)
+    latch(bit)
   }
   function direction(e){
     const {left,top,width,height}=pad.getBoundingClientRect()
@@ -74,6 +74,6 @@ export function wireDeck(panel,listen,touches,latch){
   })
   for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(panel,event,e=>{
     fingers.delete(e.pointerId)
-    touches.delete(e.pointerId)
+    if(touches.delete(e.pointerId))latch(0)
   })
 }

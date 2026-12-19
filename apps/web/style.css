@@ -546,3 +546,13 @@ body:has(#quartz dialog[open]) {overflow:hidden}
 #quartz dialog.game-download {padding:28px;width:min(90vw,400px)}
 #quartz .game-download progress {display:block;accent-color:var(--ice);width:100%;margin:20px 0 8px}
 #quartz .game-download p {color:var(--dim);margin-bottom:20px}
+
+#quartz #install {font-size:13px;gap:6px;padding:0 12px;color:var(--ice);border-radius:22px}
+#quartz #install svg {width:16px;height:16px}
+@media(max-width:360px){
+  #quartz #install {padding:0 9px}
+  #quartz #install svg {display:none}
+}
+@media(display-mode:standalone){
+  #quartz {padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+}

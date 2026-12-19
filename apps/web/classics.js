@@ -1,3 +1,4 @@
+import { onlinePocket } from './online-pocket.js'
 // The private index contains metadata only. Fetch art for visible cards and load the player on request.
 import { consoles } from './systems.js'
 import { posters } from './art/posters.js'
@@ -142,9 +143,11 @@ export function showClassics({main,rows,games,grid,esc,icon,params,pref,details}
   return ()=>{if(state.access==='favorites')filter(false)}
 }
 
-export function onlineDetails(game,{dialog,heart,esc,icon,modal}){
+export function onlineDetails(game,ui,original=false){
+  const {dialog,heart,esc,icon,modal}=ui
+  const handheld=()=>!original&&matchMedia('(pointer:coarse),(max-width:720px),(max-width:980px) and (max-height:540px)').matches
   if(!idPattern.test(game.archive))return
-  const controls=game.system==='Arcade'?'Click the game, then try 5 for a coin, 1 to start, arrows to move and Ctrl or Alt for action.':
+  const controls=handheld()?'Tap the screen to begin. Open the menu to change button assignments or use the keyboard.':game.system==='Arcade'?'Click the game, then try 5 for a coin, 1 to start, arrows to move and Ctrl or Alt for action.':
     'Click inside the game to send keys. Use the player controls to check the keyboard layout.'
   const meta=[label(game.system),game.year,game.publisher,game.genre].filter(Boolean).join(' · ')
   const facts=[['Developer',game.developer],['Publisher',game.publisher],['Players',game.players||game.playMode],
@@ -169,6 +172,11 @@ export function onlineDetails(game,{dialog,heart,esc,icon,modal}){
   const stage=modal.querySelector('.classic-stage')
   const retry=modal.querySelector('.restart')
   function start(){
+    if(handheld()){
+      modal.close()
+      onlinePocket(game,()=>onlineDetails(game,ui,true))
+      return
+    }
     modal.querySelector('.classic-info').hidden=true
     modal.scrollTop=0
     const frame=document.createElement('iframe')
@@ -183,6 +191,7 @@ export function onlineDetails(game,{dialog,heart,esc,icon,modal}){
   }
   retry.onclick=start
   modal.querySelector('[data-online]').onclick=start
-  if(modal.querySelector('[data-online]').getBoundingClientRect().bottom<innerHeight)modal.querySelector('[data-online]').focus({preventScroll:true})
+  if(original)start()
+  else if(modal.querySelector('[data-online]').getBoundingClientRect().bottom<innerHeight)modal.querySelector('[data-online]').focus({preventScroll:true})
   modal.addEventListener('close',()=>stage.replaceChildren(),{once:true})
 }

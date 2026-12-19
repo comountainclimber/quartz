@@ -43,6 +43,19 @@ def build():
         copy(src/(key+'.json'),name)
         config[key]=name
     (target/'public-media.js').write_text('export default '+json.dumps(config)+'\n')
+    # Cache only the application, native metadata, and the public demo set.
+    offline=sorted(key for key in expected if key.endswith(('.js','.wasm','.css','.webmanifest'))
+        or key in ('index.html','brand/01d.svg','art/orbit.png','art/orbit-word.png',config['metadata'])
+        or key.startswith('icon-'))
+    offline.extend(config['origin']+'/'+config['objects'][key] for key in ('Orbit.nes','Pulse.gb','Pulse.gbc','catalog.json'))
+    version=hashlib.sha256()
+    for key in sorted(expected):
+        version.update(key.encode())
+        version.update((target/key).read_bytes())
+    worker=(WEB/'sw.js').read_text()
+    version.update(worker.encode())
+    (target/'sw.js').write_text('const revision="'+version.hexdigest()[:16]+'",assets='+json.dumps(offline)+'\n'+worker)
+    expected.add('sw.js')
     manifest={}
     for file in target.rglob('*'):
         if not file.is_file():continue

@@ -151,3 +151,29 @@
   #player .p-console-id {display:none}
 }
 
+
+/* The online player lives in an opaque sandbox. The keypad remains in Quartz. */
+#player.p-online iframe {width:100%;height:100%;position:absolute;inset:0;border:0;background:#080911}
+#player.p-online .p-menu p {grid-column:1/-1;margin:0 0 6px;color:var(--dim)}
+#player.p-online .p-menu [data-act=original] {grid-column:1/-1}
+#player.p-online .p-menu .p-pref {min-width:0}
+#player.p-online .p-readout button::after {height:12px;width:17px;border:none;background:linear-gradient(currentColor 0 2px,transparent 2px 5px,currentColor 5px 7px,transparent 7px 10px,currentColor 10px)}
+#player.p-online .p-type {position:absolute;left:var(--inset,12px);bottom:calc(var(--bottom,0px) + 9px);width:48px;padding:0;display:grid;place-items:center;border-radius:40px}
+#player.p-online .p-typing {flex:1;min-height:0;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow:auto}
+#player.p-online .p-typing>div {display:flex;gap:3px;justify-content:center;width:100%}
+#player.p-online .p-typing button {min-height:clamp(30px,5.5dvh,50px);font-size:14px;flex:1;max-width:58px;min-width:0;padding:0;box-shadow:0 2px #121120;border-radius:7px}
+#player.p-online .p-typing [data-send=Space] {max-width:100px}
+#player.p-online .p-typing [data-act=keys] {max-width:none;padding:0 16px;flex:none}
+#player.p-online:has(.p-menu:not([hidden])) :is(.p-type,.p-typing) {display:none}
+#player.p-online:has(.p-typing:not([hidden])) .p-type {display:none}
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:540px) and (max-width:980px) {
+  #player.p-online .p-type {left:calc(env(safe-area-inset-left) + 4px);bottom:calc(var(--bottom) + 5px);width:39px}
+  #player.p-online:has(.p-typing:not([hidden])) {grid-template-columns:minmax(0,42%) minmax(0,58%);grid-template-rows:var(--bar) minmax(0,1fr)}
+  #player.p-online:has(.p-typing:not([hidden])) .p-housing {grid-column:1;grid-row:2;height:96%}
+  #player.p-online .p-typing {grid-column:2;grid-row:2;height:100%;justify-content:safe center}
+  #player.p-online .p-typing button {min-height:clamp(30px,11dvh,48px)}
+}
+@media (max-width:365px) {
+  #player.p-online .p-type {width:42px}
+}
+

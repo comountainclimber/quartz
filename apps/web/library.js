@@ -1,3 +1,5 @@
+import { setupInstallation } from './install.js'
+import release from './public-media.js'
 import { remoteGame } from './remote-game.js'
 // Quartz library. ROMs imported into this origin never leave it.
 import { library_view } from './pkg/quartz.js'
@@ -561,6 +563,7 @@ function bind() {
   }
 }
 async function init() {
+  setupInstallation(dialog,release)
   try {
     await ready
     if(!crypto.subtle) throw new Error('A secure context is required.')
