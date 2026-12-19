@@ -47,7 +47,7 @@ impl Input {
         x
     }
 }
-pub trait Core {
+pub trait Core: std::any::Any {
     fn info(&self) -> Info;
     fn set_stick(&mut self, _x: i8, _y: i8) {}
     fn step(&mut self, input: Input) -> Result<(), String>;
@@ -62,6 +62,10 @@ pub trait Core {
     fn reset(&mut self);
     fn snapshot(&self) -> Result<Vec<u8>, String>;
     fn restore(&mut self, state: &[u8]) -> Result<(), String>;
+    /// The worker can skip transferring a large, unchanged PS1 card.
+    fn take_battery_dirty(&mut self) -> bool {
+        true
+    }
     fn battery(&mut self) -> &[u8];
     fn set_battery(&mut self, data: &[u8]) -> Result<(), String>;
 }

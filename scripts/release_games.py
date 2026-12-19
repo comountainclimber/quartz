@@ -13,12 +13,23 @@ def compile_index(batches, additions=None):
         rows=folder/'metadata.json'
         records=json.loads(rows.read_text()) if rows.is_file() else {}
         verified=set(json.loads((folder/'verified.json').read_text()))
+        # A playlist is one release. Its secondary files never get their own
+        # library cards, and no disc is published until the set is complete.
+        playlist=folder/'playlist.json'
+        discs=json.loads(playlist.read_text()) if playlist.exists() else []
+        if discs:
+            if len(discs)!=len(set(discs)) or set(discs)!=set(data['files']):
+                raise ValueError('Invalid disc playlist')
+            if not set(data['objects']).issubset(verified):
+                raise ValueError('Incomplete disc upload')
+            if records.get(discs[0],{}).get('discs')!=discs:
+                raise ValueError('Disc metadata mismatch')
         for game_id,(ext,size,ranges) in data['files'].items():
             if not all(data['objects'][i] in verified for i,_,_ in ranges):
                 continue
             if game_id not in known and game_id in records and additions is not None:
                 record=records[game_id]
-                expected={'nes':'NES','gb':'GB','gbc':'GBC','gba':'GBA','sms':'SMS','sfc':'SNES','zip':'ARCADE'}
+                expected={'nes':'NES','gb':'GB','gbc':'GBC','gba':'GBA','sms':'SMS','sfc':'SNES','zip':'ARCADE','chd':'PS1'}
                 if not record.get('title') or record.get('system')!=expected.get(ext):
                     raise ValueError('Incorrect title or platform')
                 if ext=='zip' and not re.fullmatch('[a-z0-9_]{1,24}',record.get('arcade','')):
@@ -34,7 +45,7 @@ def compile_index(batches, additions=None):
                     record['readme']=True
                 additions[game_id]=record
                 known[game_id]=record
-            if not re.fullmatch('[0-9a-f]{64}',game_id) or game_id not in known:
+            if not re.fullmatch('[0-9a-f]{64}',game_id) or (game_id not in known and game_id not in discs[1:]):
                 raise ValueError('Unknown catalog record')
             if not re.fullmatch('nes|a26|gb|gbc|gba|gg|sms|gen|md|sfc|smc|pce|z64|v64|n64|chd|zip',ext):
                 raise ValueError('Unrecognized game format')
@@ -47,7 +58,15 @@ def compile_index(batches, additions=None):
                 if key not in export['objects']:export['objects'].append(key)
                 chunks.append([export['objects'].index(key),offset,length])
             if not chunks or game_id in export['files']:raise ValueError('Invalid file record')
-            export['files'][game_id]=[ext,size,chunks]
+            if discs:
+                if ext!='chd' or sum(x[2] for x in chunks)!=size or any(
+                    start!=0 or length!=(folder/'objects'/export['objects'][i]).stat().st_size for i,start,length in chunks
+                ):
+                    raise ValueError('Expected complete, independently verified CHD segments')
+                dest=export['files'] if game_id==discs[0] else export.setdefault('discs',{})
+                dest[game_id]=[ext,size,chunks,True]
+            else:
+                export['files'][game_id]=[ext,size,chunks]
     return export
 if __name__=='__main__':
     p=argparse.ArgumentParser()

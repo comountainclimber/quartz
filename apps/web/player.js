@@ -36,7 +36,7 @@ function capture(canvas) {
 }
 
 let active=false
-export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
+export async function play({bytes,arcade,multiDisc,title,id,system,bios,iso,onExit}) {
   if(active) throw new Error('A cartridge is already running.')
   active=true
   const retro=system==='N64'&&mupenGames.has(id)||system==='ARCADE'
@@ -47,6 +47,13 @@ export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
   let buffered=0,carry=0,queuedN64=null
   const loadStart=performance.now()
   let audio, gain, machine, memory, auto, battery, offline=false
+  let swapping=false,cardWrite=Promise.resolve()
+  function saveCard(bytes){
+    // All discs use the same game ID. Keep the newest write last.
+    cardWrite=cardWrite.then(()=>access(saveId+':battery',bytes)).catch(()=>{
+      if(!closing)message('Memory card could not be saved in this browser.')
+    })
+  }
   const slots=[]
   const names=['slot','slot2','slot3']
   try {
@@ -67,7 +74,7 @@ export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
     }else if(dsp){
       machine=await (await import('./compat/dsp.js')).dspSession(rom)
       memory=machine.memory
-    }else machine=threaded ? await (await import('./core-session.js')).coreSession(rom,id,bios,saves[1],iso) : new Console(rom,system,bios)
+    }else machine=threaded ? await (await import('./core-session.js')).coreSession(rom,id,bios,saves[1],iso,saveCard) : new Console(rom,system,bios)
     system=machine.system()
     ;[auto,battery]=saves
     for(const item of saves.slice(2))slots.push(item instanceof Uint8Array ? {state:item} : item)
@@ -111,6 +118,7 @@ export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
         <small><img src="./brand/monolith.svg" width="24" height="24" alt=""> QUARTZ &nbsp; / &nbsp; ${consoles[system]}</small><h2>Paused</h2>
         <button data-act="resume">Resume</button>
         <button data-act="reset">Restart game</button>
+        ${multiDisc?'<label class="p-pref">Game disc<select id="p-disc" aria-label="Game disc"></select></label><button data-act="swap">Change disc</button>':''}
         <div class="p-slots" role="group" aria-label="Save slots">
           ${names.map((_,i)=>'<button data-slot="'+i+'" aria-pressed="false"><img alt="" hidden><b>Slot '+(i+1)+'</b><time>Empty</time></button>').join('')}
         </div>
@@ -184,6 +192,13 @@ export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
   document.body.append(panel)
   $('strong').textContent=title
   const options=$('.p-controls'),main=$('.p-main'),badge=$('.p-speed')
+  if(multiDisc){
+    const select=$('#p-disc')
+    for(let i=0;i<multiDisc.count;i++)select.add(new Option('Disc '+(i+1),String(i)))
+    select.selectedIndex=multiDisc.current
+    stats.disc=multiDisc.current+1
+    $('strong').textContent=title+' · Disc '+stats.disc
+  }
   const speed=$('#p-speed'),filter=$('#p-filter')
   const filterKey=supportsGpu?'quartz.filter.'+system:'quartz.filter'
   try{
@@ -402,7 +417,7 @@ export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
   function tick(now){
     if(closing)return
     raf=requestAnimationFrame(tick)
-    if(document.hidden)return
+    if(document.hidden||swapping)return
     const {pad,lost,command,capture,input:padBits}=pollPad(now)
     if(padOnline!==!!pad){
       padOnline=!!pad
@@ -534,14 +549,35 @@ export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
       const preview=capture(canvas).catch(()=>null)
       previewWrite=previewWrite.then(()=>preview).then(blob=>blob && access(id+':preview',blob)).catch(()=>{})
     }
+    if(system==='PS1')await cardWrite
     await Promise.all([data && access(id+':auto',data),ram.length && access(saveId+':battery',ram),previewWrite])
   }
   async function action(type){
-    if(closing)return
+    if(closing||swapping)return
     try {
       switch(type){
         case 'pause':case 'resume':pause(!stats.paused);break
         case 'shell':shell(panel,true);break
+        case 'swap':{
+          if(!multiDisc||!stats.paused)return
+          const select=$('#p-disc'),next=select.selectedIndex
+          if(next===multiDisc.current){message('This disc is already inserted.');break}
+          swapping=true
+          try{
+            const disc=await multiDisc.load(next)
+            await machine.swap(disc)
+            multiDisc.current=next
+            stats.disc=next+1
+            $('strong').textContent=title+' · Disc '+stats.disc
+            multiDisc.remember(next)
+            pause(false)
+            message('Disc '+stats.disc+' inserted')
+          }catch(e){
+            select.selectedIndex=multiDisc.current
+            message(e.name==='AbortError'?'Disc change canceled':e.message)
+          }finally{swapping=false}
+          break
+        }
         case 'mute':
           if(!audio)return
           if(audio.state!=='running'){await audio.resume();gain.gain.value=.65}
@@ -635,7 +671,7 @@ export async function play({bytes,arcade,title,id,system,bios,iso,onExit}) {
   })
   wireDeck(panel,listen,touches,bit=>{buffered|=bit&~0xf0})
   listen(window,'keydown',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey)return
+    if(swapping||e.metaKey||e.ctrlKey||e.altKey)return
     if(editing){
       e.preventDefault()
       if(e.code==='Escape'){editing=null;refreshControls()}

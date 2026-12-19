@@ -32,6 +32,18 @@ self.onmessage=async ({data})=>{
       self.postMessage({system:machine.system(),hz:machine.hz(),rate:machine.rate(),battery:machine.battery()})
       return
     }
+    if(data.swap){
+      const old=globalThis.quartzDiscRead
+      try{
+        mount(data.swap)
+        machine.swap_disc(data.swap.size)
+        self.postMessage({swapped:true})
+      }catch(error){
+        globalThis.quartzDiscRead=old
+        self.postMessage({swapError:String(error)})
+      }
+      return
+    }
     if(data.reset){machine.reset();enhanced=false;return}
     if(!!(data.enhanced||data.packed)!==enhanced){
       enhanced=!!(data.enhanced||data.packed)
@@ -55,7 +67,7 @@ self.onmessage=async ({data})=>{
       let offset=0
       for(const part of samples){pcm.set(part,offset);offset+=part.length}
     }
-    self.postMessage({width,height,pixels,layout,pcm,stepMs:completed-start,hz:machine.hz(),battery:machine.battery(),ms:performance.now()-start,bytes:memory.buffer.byteLength},
+    self.postMessage({width,height,pixels,layout,pcm,stepMs:completed-start,hz:machine.hz(),battery:machine.take_battery_dirty()?machine.battery():undefined,ms:performance.now()-start,bytes:memory.buffer.byteLength},
       [pixels.buffer,pcm.buffer])
   }catch(error){self.postMessage({error:String(error)})}
 }

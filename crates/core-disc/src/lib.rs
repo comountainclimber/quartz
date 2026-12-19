@@ -191,6 +191,19 @@ fn digital(input: Input) -> u16 {
     )
 }
 impl Optical {
+    /// Validate the new track first. RS1 simulates the tray event without
+    /// resetting CPU, RAM, or the inserted memory card.
+    pub fn swap_disc(&mut self, open: Open) -> Result<(), String> {
+        let Machine::Ps(ps) = &mut self.machine else {
+            return Err("This console cannot change discs.".into());
+        };
+        let disc = ps_disc(open(), false)?;
+        ps.swap_disc_image(disc);
+        self.open = open;
+        self.iso = false;
+        Ok(())
+    }
+
     pub fn load(open: Open, iso: bool, bios: &[u8]) -> Result<Self, String> {
         let machine = match identify(open(), iso)? {
             System::DC => {
@@ -208,6 +221,7 @@ impl Optical {
                 ps.load_bios(bios).map_err(err)?;
                 ps.insert_disc_image(ps_disc(open(), iso)?);
                 ps.reset().map_err(err)?;
+                ps.insert_formatted_memory_card(0);
                 Machine::Ps(ps)
             }
         };
@@ -244,7 +258,7 @@ impl Core for Optical {
             pixels: Pixels::Rgba8,
             hz,
             mono_rate,
-            battery: false,
+            battery: matches!(system, System::PS1),
             states: false,
         }
     }
@@ -312,8 +326,15 @@ impl Core for Optical {
         self.stick = [x, y]
     }
     fn reset(&mut self) {
-        if let Ok(fresh) = Self::load(self.open.clone(), self.iso, &self.bios) {
-            *self = fresh
+        if let Ok(mut fresh) = Self::load(self.open.clone(), self.iso, &self.bios) {
+            if let (Machine::Ps(ps), Machine::Ps(next)) = (&self.machine, &mut fresh.machine) {
+                if let Some(card) = ps.memory_card_data(0) {
+                    if next.insert_memory_card(0, card).is_err() {
+                        return;
+                    }
+                }
+            }
+            *self = fresh;
         }
     }
     fn rgba(&mut self) -> &[u8] {
@@ -322,11 +343,29 @@ impl Core for Optical {
     fn audio(&self) -> &[f32] {
         &self.audio
     }
-    fn battery(&mut self) -> &[u8] {
-        &[]
+    fn take_battery_dirty(&mut self) -> bool {
+        if let Machine::Ps(ps) = &mut self.machine {
+            if ps.memory_card_dirty(0) {
+                ps.clear_memory_card_dirty(0);
+                return true;
+            }
+        }
+        false
     }
-    fn set_battery(&mut self, _: &[u8]) -> Result<(), String> {
-        Err("Memory cards unavailable.".into())
+    fn battery(&mut self) -> &[u8] {
+        match &self.machine {
+            Machine::Ps(ps) => ps.bus.controllers.memory_card(0).map_or(&[], |c| c.data()),
+            Machine::Dc(_) => &[],
+        }
+    }
+    fn set_battery(&mut self, data: &[u8]) -> Result<(), String> {
+        let Machine::Ps(ps) = &mut self.machine else {
+            return Err("Memory cards unavailable.".into());
+        };
+        if data.len() != 128 * 1024 {
+            return Err("Expected a 128 KiB PlayStation memory card.".into());
+        }
+        ps.insert_memory_card(0, data.to_vec()).map_err(err)
     }
     fn snapshot(&self) -> Result<Vec<u8>, String> {
         Err("Disc states unavailable.".into())

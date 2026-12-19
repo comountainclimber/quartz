@@ -174,6 +174,15 @@ export class Console {
         return ret[0] !== 0;
     }
     /**
+     * @param {number} size
+     */
+    swap_disc(size) {
+        const ret = wasm.console_swap_disc(this.__wbg_ptr, size);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * @returns {string}
      */
     system() {
@@ -187,6 +196,13 @@ export class Console {
         } finally {
             wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
+    }
+    /**
+     * @returns {boolean}
+     */
+    take_battery_dirty() {
+        const ret = wasm.console_take_battery_dirty(this.__wbg_ptr);
+        return ret !== 0;
     }
     /**
      * @returns {number}

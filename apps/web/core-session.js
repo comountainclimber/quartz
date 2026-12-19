@@ -9,13 +9,18 @@ export async function inspectDisc(rom){
     })
   }finally{worker.terminate()}
 }
-export async function coreSession(rom,id,bios,battery,iso){
+export async function coreSession(rom,id,bios,battery,iso,onCardWrite){
   const worker=create()
   let pending,paused=false,revision=0,width=320,height=240,hz,rate,system,failed
   worker.onmessage=({data})=>{
     const task=pending
     pending=null
-    if(data.battery)battery=data.battery
+    if(data.battery){
+      battery=data.battery
+      if(system==='PS1')onCardWrite?.(battery)
+    }
+    if(data.swapError){task?.reject(Error(data.swapError));return}
+    if(data.swapped){task?.resolve(data);return}
     if(data.error){failed=Error(data.error);task?.reject(failed);return}
     if(!task)return
     if(task.revision!==revision||paused)task.resolve(null)
@@ -35,6 +40,12 @@ export async function coreSession(rom,id,bios,battery,iso){
     system:()=>system,states:()=>false,rate:()=>rate,hz:()=>hz,width:()=>width,height:()=>height,
     battery:()=>battery||new Uint8Array(),busy:()=>!!pending,
     stepAsync:send,
+    async swap(file){
+      if(!paused||system!=='PS1'||!(file instanceof Blob))throw Error('Pause the PlayStation before changing discs.')
+      if(pending)throw Error('The disc is still busy. Try again.')
+      await send({swap:file})
+      revision++
+    },
     reset(){revision++;worker.postMessage({reset:true})},
     pause(value){paused=value;revision++},
     free(){worker.terminate();pending?.resolve(null);pending=null}

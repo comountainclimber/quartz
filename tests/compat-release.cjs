@@ -17,7 +17,7 @@ async function test(browser,title){
   // This test opens a fresh context for each title. Avoid downloading an
   // entire offline cache per cartridge. pocket.cjs covers worker installation.
   const page=await browser.newPage({serviceWorkers:'block'})
-  page.setDefaultTimeout(80000)
+  page.setDefaultTimeout(files[id][0]==='chd'?600000:80000)
   const errors=[]
   const ranges=[]
   page.on('pageerror',e=>errors.push(e.message))

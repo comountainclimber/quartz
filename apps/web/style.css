@@ -548,9 +548,13 @@ body:has(#quartz dialog[open]) {overflow:hidden}
 }
 #quartz .feature canvas.scene {image-rendering:pixelated}
 
-#quartz dialog.game-download {padding:28px;width:min(90vw,400px)}
-#quartz .game-download progress {display:block;accent-color:var(--ice);width:100%;margin:20px 0 8px}
-#quartz .game-download p {color:var(--dim);margin-bottom:20px}
+#quartz .disc-picker {display:flex;align-items:center;gap:12px;font-weight:700}
+#quartz .disc-picker select {font:inherit;padding:9px;border-radius:8px;color:inherit;background:var(--ink,#15152a);border:1px solid var(--dim)}
+#player dialog.game-download {background:#16162e;color:#fafaff;border:1px solid #595777;border-radius:14px;text-align:left;margin:auto}
+#player dialog.game-download::backdrop {background:#08081bdb}
+:is(#quartz,#player) dialog.game-download {padding:28px;width:min(90vw,400px)}
+:is(#quartz,#player) .game-download progress {display:block;accent-color:var(--ice);width:100%;margin:20px 0 8px}
+:is(#quartz,#player) .game-download p {color:var(--dim);margin-bottom:20px}
 
 #quartz #install {font-size:13px;gap:6px;padding:0 12px;color:var(--ice);border-radius:22px}
 #quartz #install svg {width:16px;height:16px}

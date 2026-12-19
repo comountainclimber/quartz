@@ -33,10 +33,28 @@ async function range(key,start,length,signal,progress){
 }
 
 export async function remoteGame(id,signal,onProgress){
-  const [ext,size,parts]=release.library.files[id]
+  const [ext,size,parts,segmented]=release.library.files[id]||release.library.discs?.[id]
   const total=parts.reduce((n,p)=>n+p[2],0)
   let loaded=0
   const progress=n=>{loaded+=n;onProgress(loaded,total)}
+  // Multidisc CHDs are cut into independent, whole R2 objects. Verify
+  // each piece before releasing its ArrayBuffer. A File can concatenate
+  // the resulting blobs without another 460 MiB allocation for the disc.
+  if(ext==='chd'&&segmented){
+    const blobs=[]
+    for(const [index,start,length] of parts){
+      const key=release.library.objects[index]
+      const chunk=await range(key,start,length,signal,progress)
+      const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',chunk))
+      if(start!==0||Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')+'.bin'!==key)
+        throw Error('Disc verification failed. Please try again.')
+      blobs.push(new Blob([chunk]))
+    }
+    signal.throwIfAborted()
+    const disc=new File(blobs,id+'.chd')
+    if(disc.size!==size)throw Error('Incomplete disc download.')
+    return disc
+  }
   const unpacked=new Uint8Array(size)
   let offset=0
   for(const [index,start,length] of parts){

@@ -49,6 +49,16 @@ fn reader(size: u32) -> quartz_core_disc::Open {
     })
 }
 #[wasm_bindgen]
+impl Console {
+    pub fn swap_disc(&mut self, size: u32) -> Result<(), String> {
+        self.0.swap_disc(reader(size))
+    }
+    pub fn take_battery_dirty(&mut self) -> bool {
+        self.0.take_battery_dirty()
+    }
+}
+
+#[wasm_bindgen]
 pub fn inspect_disc(size: u32, iso: bool) -> Result<String, String> {
     let open = reader(size);
     let system = quartz_core_disc::identify(open(), iso)?;

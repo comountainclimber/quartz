@@ -114,6 +114,15 @@ impl Engine {
     pub fn audio(&self) -> &[f32] {
         if self.paused { &[] } else { self.core.audio() }
     }
+    pub fn swap_disc(&mut self, open: quartz_core_disc::Open) -> Result<(), String> {
+        let core = self.core.as_mut() as &mut dyn std::any::Any;
+        core.downcast_mut::<quartz_core_disc::Optical>()
+            .ok_or("Expected an optical session.")?
+            .swap_disc(open)
+    }
+    pub fn take_battery_dirty(&mut self) -> bool {
+        self.core.take_battery_dirty()
+    }
     pub fn battery(&mut self) -> &[u8] {
         self.core.battery()
     }

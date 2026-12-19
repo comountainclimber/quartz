@@ -20,6 +20,16 @@ def build():
         library=json.loads((src/'library.json').read_text())
         if not set(library['files']) <= set(json.loads((src/'metadata.json').read_text())):
             raise ValueError('Unknown game in release')
+        meta=json.loads((src/'metadata.json').read_text())
+        extra=set()
+        for key in library['files']:
+            discs=meta[key].get('discs')
+            if discs:
+                if discs[0]!=key or len(set(discs))!=len(discs) or meta[key]['system']!='PS1':
+                    raise ValueError('Invalid public playlist')
+                extra.update(discs[1:])
+        if extra!=set(library.get('discs',{})) or extra.intersection(library['files']):
+            raise ValueError('Unknown or missing secondary discs')
         config['library']=library
     for key in FILES:
         if key in ('Orbit.nes','Pulse.gb','Pulse.gbc','public-media.js') or key.startswith(('pkg/','notices/')):continue

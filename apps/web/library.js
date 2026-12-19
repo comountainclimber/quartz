@@ -146,6 +146,13 @@ function playButton(game,primary=false) {
 function cover(game) {
   return game.filename==='Orbit.nes' && game.source==='demo' ? '<div class="cover demo"><img src="./art/orbit-word.png" alt=""></div>' : '<canvas class="cover" data-cover="'+game.id+'" width="480" height="320" aria-hidden="true"></canvas>'
 }
+function lastDisc(game){
+  try{
+    const index=Number(localStorage.getItem('quartz.disc.'+game.id))
+    if(Number.isInteger(index)&&game.discs?.[index])return index
+  }catch{}
+  return 0
+}
 function details(game) {
   if(game.archive)return onlineDetails(game,{dialog,heart,esc,icon,modal})
   const info = pref(game)
@@ -171,7 +178,8 @@ function details(game) {
   dialog(game.title,'<div class="game-detail"><div class="detail">'+art+screen+'</div><div class="info">'+
     '<small class="console-label">'+esc(consoles[game.system])+'</small>'+
     (game.system==='N64'?'<p class="bios">'+esc(n64Notice(game.id))+' Save states and rewind are unavailable. Use the left stick to move and the right stick for C buttons.</p>':'')+
-    (game.openBios?'<p class="bios">PlayStation homebrew · Uses local OpenBIOS. No memory cards or save states.</p>':game.system==='PS1'&&hasReplacement('PS1')?'<p class="bios">Experimental PlayStation · OpenBIOS included. Digital controller only. No memory cards or save states.</p>':game.system==='PS1'?'<p class="bios">Experimental PlayStation · Select a local 512 KiB BIOS when prompted. Digital controller only. No memory cards or save states.</p>':'')+
+    (game.system==='PS1'?'<p class="bios">Experimental PlayStation · '+(game.openBios||hasReplacement('PS1')?'OpenBIOS included.':'Select a local 512 KiB BIOS when prompted.')+' Digital controller. In-game saves stay in this browser on a virtual memory card. Save states are unavailable.</p>':'')+
+    (game.discs?'<label class="disc-picker">Start with <select aria-label="Starting disc" id="game-disc">'+game.discs.map((id,i)=>'<option value="'+i+'" '+(i===lastDisc(game)?'selected':'')+'>Disc '+(i+1)+' · '+Math.ceil((release.library.files[id]||release.library.discs[id])[1]/1048576)+' MiB</option>').join('')+'</select></label><p>Only the selected disc downloads. To switch during play, pause and choose Change disc.</p>':'')+
     (game.system==='DC'?'<p class="bios">Experimental Dreamcast · Controller stick or WASD to move. Some games have incomplete graphics or sound. No VMU or save states.</p>':'')+
     (game.system==='GBA'&&!hasReplacement('GBA')?'<p class="bios">Requires a 16 KiB Game Boy Advance BIOS file from your device.</p>':'')+
     (dspGames.has(game.id)?'<p class="bios">Snes9x emulates the cartridge DSP automatically.</p>':game.firmware?'<p class="bios">Requires an 8 KiB '+esc(game.firmware)+' firmware file from your device.</p>':'')+
@@ -251,7 +259,8 @@ function downloadGame(game){
   status.textContent='Connecting to Quartz…'
   panel.oncancel=()=>controller.abort()
   panel.querySelector('button').onclick=()=>controller.abort()
-  document.getElementById('quartz').append(panel)
+  const host=document.getElementById('player')||document.getElementById('quartz')
+  host.append(panel)
   panel.showModal()
   const timeout=setTimeout(()=>controller.abort(new Error('Game download timed out. Please try again.')),600000)
   return remoteGame(game.id,controller.signal,(loaded,total)=>{
@@ -267,6 +276,12 @@ async function launch(game) {
   if(busy) return
   if(game.archive){details(game);modal.querySelector('[data-online]').click();return}
   if(game.unavailable){details(game);return}
+  const multiDisc=game.source==='r2'&&game.discs?{
+    count:game.discs.length,
+    current:modal.querySelector('#game-disc')?.selectedIndex??lastDisc(game),
+    load(index){return downloadGame({id:game.discs[index],title:game.title+' · Disc '+(index+1)})},
+    remember(index){try{localStorage.setItem('quartz.disc.'+game.id,String(index))}catch{}}
+  }:null
   busy=true;modal.close()
   // Closing a dialog restores focus to its tile. Enter during a slow load
   // must not activate that tile a second time over the new player.
@@ -274,14 +289,15 @@ async function launch(game) {
   try {
     const kind=['GBA','PS1'].includes(game.system)?game.system:dspGames.has(game.id)?undefined:game.firmware
     const bios=game.openBios?await media.cartridge(game.openBios):kind?await localFirmware(kind):undefined
-    const bytes = game.source==='r2'?downloadGame(game):game.source==='demo'?demos.get(game.id):game.source==='collection'?media.cartridge(game.id).then(data=>game.system==='PS1'?new File([data],game.filename):data):transient.get(game.id)??txn(['roms'],'readonly',s=>s('roms').get(game.id))
-    await play({bytes,arcade:game.arcade,iso:/\.iso$/i.test(game.filename),system:game.device==="paddle"?"a26-paddle":game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
+    const bytes = multiDisc?multiDisc.load(multiDisc.current):game.source==='r2'?downloadGame(game):game.source==='demo'?demos.get(game.id):game.source==='collection'?media.cartridge(game.id).then(data=>game.system==='PS1'?new File([data],game.filename):data):transient.get(game.id)??txn(['roms'],'readonly',s=>s('roms').get(game.id))
+    await play({bytes,multiDisc,arcade:game.arcade,iso:/\.iso$/i.test(game.filename),system:game.device==="paddle"?"a26-paddle":game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
       busy=false
       const p=pref(game)
       update(game,{played:Date.now(), playCount:p.playCount+1,playtime:(p.playtime||0)+activeMs})
       render()
       main.querySelector('[data-info="'+game.id+'"]')?.focus({preventScroll:true})
     }})
+    multiDisc?.remember(multiDisc.current)
   } catch(e) {
     busy=false
     if(String(e.message).includes('AbortError'))return
