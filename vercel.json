@@ -21,8 +21,11 @@
     }
   ],
   "functions": {
+    "api/game.js": {
+      "includeFiles": "{production/*.json,apps/web/index.html}"
+    },
     "api/card.js": {
-      "includeFiles": "node_modules/@expo-google-fonts/inter/{500Medium,800ExtraBold}/*.ttf"
+      "includeFiles": "{production/*.json,node_modules/@expo-google-fonts/inter/*/*.ttf,node_modules/@napi-rs/canvas-linux-x64-gnu/*.node}"
     }
   }
 }
