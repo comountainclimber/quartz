@@ -542,3 +542,7 @@ body:has(#quartz dialog[open]) {overflow:hidden}
   content:"";position:absolute;inset:0;background:center / 72px no-repeat url('./brand/01d.svg');
 }
 #quartz .feature canvas.scene {image-rendering:pixelated}
+
+#quartz dialog.game-download {padding:28px;width:min(90vw,400px)}
+#quartz .game-download progress {display:block;accent-color:var(--ice);width:100%;margin:20px 0 8px}
+#quartz .game-download p {color:var(--dim);margin-bottom:20px}

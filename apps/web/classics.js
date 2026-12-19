@@ -19,7 +19,7 @@ export async function loadClassics(media,games) {
   loading ||= media.classics().catch(error=>{loading=null;throw error})
   const {local,online:entries} = await loading
   if(catalog)return catalog
-  const rows = local.map(id=>games.get(id)).filter(g=>g && (g.source==='catalog'||g.source==='local'||(g.source==='collection'&&!g.unavailable)) && !g.tags?.includes('Homebrew'))
+  const rows = local.map(id=>games.get(id)).filter(g=>g && (g.source==='r2'||g.source==='catalog'||g.source==='local'||(g.source==='collection'&&!g.unavailable)) && !g.tags?.includes('Homebrew'))
   for(const g of entries){
     if(!/^[a-f0-9]{64}$/.test(g.id) || !idPattern.test(g.archive) || lookup(games,g.id))continue
     online.set(g.id,{...g,genre:g.genre||undefined,source:'archive',region:'Online'})

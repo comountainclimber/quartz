@@ -26,7 +26,7 @@ export function lineup(games){
   const picks=[]
   for(const [system,title,hook] of classics){
     const game=games.find(g=>g.system===system && g.title===title && ((g.source==='collection' && g.screen && !g.firmware && !g.unavailable)||
-      g.source==='catalog'||(g.source==='local'&&g.screenSource)))
+      g.source==='r2'||g.source==='catalog'||(g.source==='local'&&g.screenSource)))
     if(game)picks.push({game,hook})
   }
   if(!picks.length)return []

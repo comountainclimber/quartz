@@ -1,7 +1,8 @@
+import { remoteGame } from './remote-game.js'
 // Quartz library. ROMs imported into this origin never leave it.
 import { library_view } from './pkg/quartz.js'
 import { play, validate, ready, screenshot } from './player.js'
-import { consoles, localFirmware, spaceButton } from './systems.js'
+import { consoles, localFirmware, hasReplacement, spaceButton } from './systems.js'
 import { machine, related, franchise } from './discovery.js'
 import { connectedPad, pollPad } from './gamepad.js'
 import { lineup, spotlight } from './spotlight.js'
@@ -72,6 +73,13 @@ async function storage() {
   dialog('Local storage','<p>Imported ROMs, favorites, collections, screenshots and play history stay in this browser on this device. Clearing site data removes them. Keep a copy of your files.</p>'+
     (!db ? '<p>Storage unavailable. Your changes will last only for this session.</p>' :
       pinned ? '<p>Persistent storage is enabled.</p>' : '<p>The browser may clear data to free up space.</p>'+(navigator.storage?.persist?'<button class="primary" id="persist">Request persistent storage</button>':'')))
+  if(hasReplacement('PS1')){
+    $('.inside').insertAdjacentHTML('beforeend','<h3>Firmware</h3><p>Quartz uses open-source replacements by default. Select a local BIOS for this session if a game has trouble starting.</p><div class="buttons"><button data-bios="GBA">Choose GBA BIOS</button><button data-bios="PS1">Choose PS1 BIOS</button></div><p><a href="./firmware/gba-license.txt" target="_blank" rel="noopener">GBA BIOS license ↗</a> · <a href="./firmware/ps1-license.txt" target="_blank" rel="noopener">OpenBIOS license ↗</a></p>')
+    for(const button of modal.querySelectorAll('[data-bios]'))button.onclick=async()=>{
+      try{await localFirmware(button.dataset.bios,true);button.textContent=button.dataset.bios+' BIOS selected'}
+      catch(e){button.textContent=e.message}
+    }
+  }
   if($('#persist')) $('#persist').onclick = async () => {
     const granted = await navigator.storage.persist().catch(()=>false)
     if(granted) storage()
@@ -123,9 +131,9 @@ function details(game) {
   dialog(game.title,'<div class="game-detail"><div class="detail">'+art+screen+'</div><div class="info">'+
     '<small class="console-label">'+esc(consoles[game.system])+'</small>'+
     (game.system==='N64'?'<p class="bios">Experimental N64 core. Games may run slowly or stop during boot. Save states and rewind are unavailable. Use the left stick to move and the right stick for C buttons.</p>':'')+
-    (game.openBios?'<p class="bios">PlayStation homebrew · Uses local OpenBIOS. No memory cards or save states.</p>':game.system==='PS1'?'<p class="bios">Experimental PlayStation · Select a local 512 KiB BIOS when prompted. Digital controller only. No memory cards or save states.</p>':'')+
+    (game.openBios?'<p class="bios">PlayStation homebrew · Uses local OpenBIOS. No memory cards or save states.</p>':game.system==='PS1'&&hasReplacement('PS1')?'<p class="bios">Experimental PlayStation · OpenBIOS included. Digital controller only. No memory cards or save states.</p>':game.system==='PS1'?'<p class="bios">Experimental PlayStation · Select a local 512 KiB BIOS when prompted. Digital controller only. No memory cards or save states.</p>':'')+
     (game.system==='DC'?'<p class="bios">Experimental Dreamcast · Controller stick or WASD to move. Some games have incomplete graphics or sound. No VMU or save states.</p>':'')+
-    (game.system==='GBA'?'<p class="bios">Requires a 16 KiB Game Boy Advance BIOS file from your device.</p>':'')+
+    (game.system==='GBA'&&!hasReplacement('GBA')?'<p class="bios">Requires a 16 KiB Game Boy Advance BIOS file from your device.</p>':'')+
     (game.firmware?'<p class="bios">Requires an 8 KiB '+esc(game.firmware)+' firmware file from your device.</p>':'')+
     (game.compatibility?'<p class="bios">'+esc(game.compatibility)+'</p>':'')+
     (game.unavailable?'<p class="unavailable">'+esc(game.unavailable)+'</p>':'')+
@@ -189,6 +197,29 @@ async function importGames(files) {
   if(added){ reset();selected.sort='added';if(view!=='library')location.hash='library';else render() }
   notify([added&&('Imported '+added+' game'+(added===1?'':'s')),session&&(session+' available this session only'),duplicates&&(duplicates+' duplicate'+(duplicates===1?'':'s')+' skipped'),skipped&&(skipped+' skipped. '+error)].filter(Boolean).join(' · '))
 }
+function downloadGame(game){
+  const controller=new AbortController()
+  const panel=document.createElement('dialog')
+  panel.className='game-download'
+  panel.setAttribute('aria-label','Loading '+game.title)
+  panel.innerHTML='<h2></h2><progress max="1" value="0"></progress><p></p><button type="button">Cancel</button>'
+  panel.querySelector('h2').textContent=game.title
+  const progress=panel.querySelector('progress'),status=panel.querySelector('p')
+  status.textContent='Connecting to Quartz…'
+  panel.oncancel=()=>controller.abort()
+  panel.querySelector('button').onclick=()=>controller.abort()
+  document.getElementById('quartz').append(panel)
+  panel.showModal()
+  const timeout=setTimeout(()=>controller.abort(new Error('Game download timed out. Please try again.')),600000)
+  return remoteGame(game.id,controller.signal,(loaded,total)=>{
+    progress.value=loaded/total
+    status.textContent=loaded===total?'Verifying game…':'Loading game · '+Math.floor(100*loaded/total)+'%'
+  }).finally(()=>{
+    clearTimeout(timeout)
+    panel.close()
+    panel.remove()
+  })
+}
 async function launch(game) {
   if(busy) return
   if(game.archive){details(game);modal.querySelector('[data-online]').click();return}
@@ -200,7 +231,7 @@ async function launch(game) {
   try {
     const kind=['GBA','PS1'].includes(game.system)?game.system:game.firmware
     const bios=game.openBios?await media.cartridge(game.openBios):kind?await localFirmware(kind):undefined
-    const bytes = game.source==='demo'?demos.get(game.id):game.source==='collection'?media.cartridge(game.id).then(data=>game.system==='PS1'?new File([data],game.filename):data):transient.get(game.id)??txn(['roms'],'readonly',s=>s('roms').get(game.id))
+    const bytes = game.source==='r2'?downloadGame(game):game.source==='demo'?demos.get(game.id):game.source==='collection'?media.cartridge(game.id).then(data=>game.system==='PS1'?new File([data],game.filename):data):transient.get(game.id)??txn(['roms'],'readonly',s=>s('roms').get(game.id))
     await play({bytes,iso:/\.iso$/i.test(game.filename),system:game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
       busy=false
       const p=pref(game)
@@ -210,6 +241,7 @@ async function launch(game) {
     }})
   } catch(e) {
     busy=false
+    if(String(e.message).includes('AbortError'))return
     dialog('Could not start game','<p>'+esc(e.message)+'</p>')
   }
 }
@@ -319,7 +351,7 @@ let stopSpotlight
 function home() {
   const picks=lineup(all())
   const game=all().find(g=>g.source==='demo' && g.filename==='Orbit.nes')
-  const items=all().filter(g=>!picks.some(p=>p.game===g) && g!==game)
+  const items=all().filter(g=>!picks.some(p=>p.game===g) && g!==game && (!catalog.size||g.source!=='demo'))
   const latest=recent()
   const featured=[],titles=new Set(),genres=new Set()
   const pool=items.sort((a,b)=>a.id.localeCompare(b.id))
@@ -332,6 +364,7 @@ function home() {
   }
   const actions=g=>(g.source==='catalog'?'<button class="primary" data-info="'+g.id+'">'+icon('info')+'Game details</button>':playButton(g,true))+heart(g)+(g.source==='catalog'?'':'<button class="icon" aria-label="Game details" title="Game details" data-info="'+g.id+'">'+icon('info')+'</button>')
   const originals=all().filter(g=>g.source==='demo')
+  const instant=all().filter(g=>g.source==='r2'&&!g.unavailable&&!g.firmware).sort((a,b)=>a.bytes-b.bytes)
   const carousel='<div class="banner spotlight" role="region" aria-label="Classic games" aria-roledescription="carousel">'+
     '<div class="feature" aria-atomic="true"></div><div class="reel">'+
     '<button data-rotate>'+icon('pause')+'</button><button data-step="-1" aria-label="Previous classic">'+icon('arrow')+'</button>'+
@@ -340,7 +373,7 @@ function home() {
     '<h1><img src="./art/orbit-word.png" alt="Orbit"></h1><p>Dodge meteors and collect stars in a high-speed flight through deep space.</p>'+
     '<div class="buttons">'+actions(game)+'</div></div></div>':'')+
     (latest.length?resumeShelf(latest):'')+systemShelf()+personalShelf()+
-    (picks.length&&catalog.size&&originals.length?row('Play instantly',originals,'library?tags=Quartz'):'' )+
+    (picks.length&&catalog.size&&originals.length?row('Play instantly',[...originals,...instant.slice(0,3)],instant.length?'library?tags=Cloud%20library':'library?tags=Quartz'):'')+
     (featured.length?row('Explore games',featured,'library'):'')+
     '<section><h2>Quick access</h2>'+shortcuts()+'</section>'
   if(picks.length)stopSpotlight=spotlight($('.spotlight'),picks,actions,()=>busy||modal.open)
@@ -554,7 +587,7 @@ async function init() {
   else for(const g of library.value) if(/^[a-f0-9]{64}$/.test(g.id)&&!games.has(g.id)){
     const game={system:"NES",...g}
     games.set(game.id,game)
-    if(game.source==='catalog')catalog.set(game.id,game)
+    if(game.source==='catalog'||game.source==='r2')catalog.set(game.id,game)
   }
   try {
     db=await openDb()

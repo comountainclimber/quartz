@@ -1,3 +1,4 @@
+import release from './public-media.js'
 // Keys are the stable system codes emitted by the Rust adapter.
 export const consoles = {
   A26:'Atari 2600', NES:'Nintendo Entertainment System', GB:'Game Boy', GBC:'Game Boy Color',
@@ -21,10 +22,21 @@ export function bindings(system) {
 }
 // Keep firmware local to the page. Prompt only on an explicit launch/import.
 const firmware=new Map()
-export function localFirmware(kind) {
+export const hasReplacement=kind=>Boolean(release.firmware?.[kind])
+export async function localFirmware(kind,choose=false) {
+  if(!choose&&firmware.has(kind))return firmware.get(kind)
+  if(!choose&&hasReplacement(kind)){
+    const res=await fetch('./firmware/'+kind.toLowerCase()+'.bin',{credentials:'omit'})
+    if(!res.ok)throw Error('Could not load the replacement BIOS. Choose a local BIOS in Storage.')
+    const bytes=new Uint8Array(await res.arrayBuffer())
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+    if(hash!==release.firmware[kind])throw Error('BIOS verification failed.')
+    firmware.set(kind,bytes)
+    return bytes
+  }
   const gba=kind==='GBA'
   if(!gba && kind!=='PS1' && !/^DSP-[1-4]$/.test(kind))return Promise.reject(Error('Unknown firmware type.'))
-  if(firmware.has(kind))return Promise.resolve(firmware.get(kind))
+
   const size=kind==='PS1'?524288:gba?16384:8192
   const label=kind==='PS1'?'PlayStation BIOS':gba?'Game Boy Advance BIOS':'SNES '+kind+' firmware'
   return new Promise((resolve,reject)=>{

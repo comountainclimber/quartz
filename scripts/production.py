@@ -16,11 +16,24 @@ def build():
         output.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(path,output)
     config=json.loads((src/'objects.json').read_text())
+    if (src/'library.json').is_file():
+        library=json.loads((src/'library.json').read_text())
+        if not set(library['files']) <= set(json.loads((src/'metadata.json').read_text())):
+            raise ValueError('Unknown game in release')
+        config['library']=library
     for key in FILES:
         if key in ('Orbit.nes','Pulse.gb','Pulse.gbc','public-media.js') or key.startswith(('pkg/','notices/')):continue
         copy(WEB/key,key)
     for key in ['pkg/quartz.js','pkg/quartz_bg.wasm','404.html','notices/index.txt','notices/option-ext-0.2.0.crate','notices/rust-library.html']:
         copy(src/'runtime'/key,key)
+    config['firmware']={}
+    for system,size in [('GBA',16384),('PS1',524288)]:
+        name='firmware/'+system.lower()
+        data=(src/'runtime'/(name+'.bin')).read_bytes()
+        if len(data)!=size:raise ValueError('Invalid replacement BIOS')
+        config['firmware'][system]=hashlib.sha256(data).hexdigest()
+        for suffix in ('.bin','-license.txt'):
+            copy(src/'runtime'/(name+suffix),name+suffix)
     for key in ('metadata','classics'):
         data=(src/(key+'.json')).read_bytes()
         rows=json.loads(data)
