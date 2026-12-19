@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {lookup} from '../preview/catalog.js'
 
-const page=readFileSync('apps/web/index.html','utf8')
+const page=readFileSync(process.cwd()+'/apps/web/index.html','utf8')
 const escape=value=>value.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 
 export function GET(request){

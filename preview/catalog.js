@@ -1,12 +1,12 @@
 // Public release data only. Resolve IDs locally, without fetching any game files.
 import {readFileSync} from 'node:fs'
 
-const base=JSON.parse(readFileSync('production/preview-catalog.json','utf8'))
-const extra=JSON.parse(readFileSync('production/metadata.json','utf8'))
-const objects=JSON.parse(readFileSync('production/objects.json','utf8')).objects
+const base=JSON.parse(readFileSync(process.cwd()+'/production/preview-catalog.json','utf8'))
+const extra=JSON.parse(readFileSync(process.cwd()+'/production/metadata.json','utf8'))
+const objects=JSON.parse(readFileSync(process.cwd()+'/production/objects.json','utf8')).objects
 const games=new Map()
 for(const [id,row] of Object.entries(extra))games.set(id,{...base[id],...row,id})
-for(const row of JSON.parse(readFileSync('production/classics.json','utf8')).online){
+for(const row of JSON.parse(readFileSync(process.cwd()+'/production/classics.json','utf8')).online){
   if(!games.has(row.id))games.set(row.id,row)
 }
 for(const [file,system] of [['Orbit.nes','NES'],['Pulse.gb','GB'],['Pulse.gbc','GBC']]){
