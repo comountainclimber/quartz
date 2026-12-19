@@ -51,6 +51,13 @@ def main():
         for key,row in load(current).items():
             if key in live and row.get('title') and row.get('system'):
                 extra.setdefault(key,row)
+    # Raw GitHub serves symlinks as text. Only substitute the exact pinned
+    # URLs whose targets were checked against the same revision's Git tree.
+    aliases=load(DEST/'art-aliases.json')
+    for row in extra.values():
+        for field in ('imageSource','screenSource'):
+            if row.get(field) in aliases:
+                row[field]=aliases[row[field]]
     export('metadata.json',extra)
     # Server-rendered share pages also need fields normally loaded by the browser from R2.
     export('preview-catalog.json',{key:{k:row[k] for k in ('title','system','year','description') if row.get(k)}
