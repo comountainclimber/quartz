@@ -7,7 +7,7 @@ const icons={
 export const pocketIcon=key=>'<svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true">'+icons[key]+'</svg>'
 export const bezel=`<div class="p-trim">
   <span class="p-led">Power</span>
-  <span class="p-logo"><img src="./brand/01d.svg" alt="">Quartz <i>POCKET</i></span>
+  <span class="p-logo"><img src="./brand/monolith.svg" alt="">Quartz <i>POCKET</i></span>
   <button data-act="shell" aria-label="Change console color" title="Change console color"><i></i><i></i><i></i></button>
 </div>`
 

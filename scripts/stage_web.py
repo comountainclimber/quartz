@@ -16,7 +16,7 @@ brand.html brand.js pkg/quartz.js pkg/quartz_bg.wasm
 art/orbit-word.png art/orbit.png art/recent.svg art/controls.svg art/quartz.svg
 art/console.svg art/posters.js Orbit.nes Pulse.gb Pulse.gbc
 """.split()
-FILES+=['brand/'+key+'.svg' for key in ['01','01a','01b','01c','01d','01e','02','03','04','05']]
+FILES+=['brand/'+key+'.svg' for key in ['01','01a','01b','01c','01d','01e','02','03','04','05','monolith']]
 FILES+=['notices/'+n for n in ['index.txt','option-ext-0.2.0.crate','rust-library.html'] if (WEB/'notices'/n).is_file()]
 
 def stage():

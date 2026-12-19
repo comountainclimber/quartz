@@ -99,7 +99,7 @@ export async function play({bytes,title,id,system,bios,iso,onExit}) {
     </svg>`:''}
     <div class="p-housing"><div class="p-screen"><canvas aria-label="${consoles[system]} gameplay"></canvas>
       <div class="p-menu" hidden><section role="dialog" aria-label="Paused" class="p-main" aria-modal="true">
-        <small><img src="./brand/01d.svg" width="24" height="24" alt=""> QUARTZ &nbsp; / &nbsp; ${consoles[system]}</small><h2>Paused</h2>
+        <small><img src="./brand/monolith.svg" width="24" height="24" alt=""> QUARTZ &nbsp; / &nbsp; ${consoles[system]}</small><h2>Paused</h2>
         <button data-act="resume">Resume</button>
         <button data-act="reset">Restart game</button>
         <div class="p-slots" role="group" aria-label="Save slots">

@@ -45,7 +45,7 @@ def build():
     (target/'public-media.js').write_text('export default '+json.dumps(config)+'\n')
     # Cache only the application, native metadata, and the public demo set.
     offline=sorted(key for key in expected if key.endswith(('.js','.wasm','.css','.webmanifest'))
-        or key in ('index.html','brand/01d.svg','art/orbit.png','art/orbit-word.png',config['metadata'])
+        or key in ('index.html','brand/monolith.svg','art/orbit.png','art/orbit-word.png',config['metadata'])
         or key.startswith('icon-'))
     offline.extend(config['origin']+'/'+config['objects'][key] for key in ('Orbit.nes','Pulse.gb','Pulse.gbc','catalog.json'))
     version=hashlib.sha256()

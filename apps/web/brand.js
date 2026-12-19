@@ -20,7 +20,7 @@ if(group) {
    document.title='Quartz · Glacier studies'
    document.querySelector('h1 span').textContent='/ Glacier'
    document.querySelector('header > span').textContent='Crystal studies    01A — 01E'
-   document.querySelector('link[rel=icon]').href='./brand/01d.svg'
+   document.querySelector('link[rel=icon]').href='./brand/monolith.svg'
    document.querySelector('footer span').innerHTML='<a href="./brand.html">← All directions</a> &nbsp; · &nbsp; <a href="./?mark=01#library">Original Glacier ↗</a>'
  }else document.querySelector('footer span').innerHTML='<a href="./brand.html?series=glacier">Explore five Glacier variations ↗</a>'
  group.innerHTML=(family?glacier:directions).map(([name,bg,accent,...colors],i)=>{

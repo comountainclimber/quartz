@@ -30,7 +30,7 @@ const joystick=at(117,51,circle(0,0,31,'#10111e')+
     '<path d="M-6 3L0 -4L6 3Z" fill="#b0b4c2"/>')}</g>`).join('')+
   '<g class="pad-joystick">'+circle(0,0,16,'#090918')+circle(0,-2,14,'#535365')+circle(0,-4,12,'#272733')+'</g>')
 const screen=(x,y,w,h)=>rect(x,y,w,h,6,'#101222')+rect(x+5,y+4,w-10,h-8,3,'#282745')+
-  `<image href="./brand/01d.svg" x="${x+w/2-12}" y="${y+h/2-12}" width="24" height="24"/>`
+  `<image href="./brand/monolith.svg" x="${x+w/2-12}" y="${y+h/2-12}" width="24" height="24"/>`
 const diamond=(x,y,top,right,bottom,left)=>key(1024,x,y-21,...top)+key(2,x+21,y,...right)+
   key(1,x,y+21,...bottom)+key(512,x-21,y,...left)
 
