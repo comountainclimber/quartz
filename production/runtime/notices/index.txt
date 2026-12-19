@@ -45,7 +45,7 @@ futures-util 0.3.34 · MIT OR Apache-2.0 · https://crates.io/crates/futures-uti
 gb-config 0.13.1 · GPL-3.0 · https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca
 gb-core 0.13.1 · GPL-3.0 · https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca
 gba-config 0.13.1 · GPL-3.0 · https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca
-gba-core 0.13.1 · GPL-3.0 · https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca
+gba-core 0.13.1 · GPL-3.0-only · https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca/backend/gba-core
 generic-array 0.14.7 · MIT · https://crates.io/crates/generic-array/0.14.7
 genesis-components 0.13.1 · GPL-3.0 · https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca
 genesis-config 0.13.1 · GPL-3.0 · https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca

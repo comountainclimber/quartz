@@ -5,6 +5,26 @@ export const consoles = {
   GBA:'Game Boy Advance', SNES:'Super Nintendo', N64:'Nintendo 64', PS1:'PlayStation', DC:'Dreamcast', SMS:'Master System',
   GG:'Game Gear', GENESIS:'Genesis', PCE:'TurboGrafx-16'
 }
+// Match exact cartridge revisions in both the local and public catalog.
+const peripherals=new Map([
+  ['21363eb5ea5ce8fde85942948212f0ebca62ddd75d9d92238f989ddf8e8de308','paddle'],
+  ['1a52cdf8d3426b5872ffb9616dfa5d9e6e35aeb6db32c8a58da972980fe69f71','paddle'],
+  ['9baaaa1fda31bfb5a307ed8b8e14ed7972f6f2a01e188edccae65fbf80c0433a','paddle'],
+  ['cc1e51048e1cec1c196e823c66435543c7c442272679b0dcc4ea26aae1a6dc9e','paddle'],
+  ['6cf412aeb1ec60da1a401019d95dee1e76f0297154a7f06b55fb1657a71ed44f','tilt'],
+  ['ee1f05e0dde1ca1c3711cc7efddc40e13418b45edc213f70521284444ff87605','gyro'],
+])
+export function controllerProfile(game){
+  const device=peripherals.get(game.id)
+  if(!device || game.source==='catalog')return game
+  const controls={
+    paddle:'Use Left and Right to turn the paddle. Press Enter to reset and J to fire.',
+    tilt:'Use the arrow keys or the D-pad to tilt. Release to level the cartridge.',
+    gyro:'Use Left and Right to rotate. Release both during calibration.'
+  }
+  return {...game,device,controls:controls[device],unavailable:undefined,compatibility:undefined}
+}
+
 export function bindings(system) {
   if(system==='PS1')return [[1,'Cross','J'],[2,'Circle','K'],[4,'Select','Shift'],[8,'Start','Enter'],
     [512,'Square','U'],[1024,'Triangle','Y'],[4096,'L1','Q'],[8192,'R1','E'],[2048,'L2','I'],[256,'R2','L']]

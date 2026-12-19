@@ -4,7 +4,7 @@ import { remoteGame } from './remote-game.js'
 // Quartz library. ROMs imported into this origin never leave it.
 import { library_view } from './pkg/quartz.js'
 import { play, validate, ready, screenshot } from './player.js'
-import { consoles, localFirmware, hasReplacement, spaceButton } from './systems.js'
+import { controllerProfile, consoles, localFirmware, hasReplacement, spaceButton } from './systems.js'
 import { machine, related, franchise } from './discovery.js'
 import { connectedPad, pollPad } from './gamepad.js'
 import { lineup, spotlight } from './spotlight.js'
@@ -24,7 +24,7 @@ function registerImport(game) {
     game={...fields,...game,title:fields.title}
   }
   game.franchise ||= franchise(game.title)
-  games.set(game.id,game)
+  games.set(game.id,controllerProfile(game))
 }
 let db, media, busy = false, importRunning = false, timer, view, letters, search = '', selected = {}
 const modal = $('dialog'), main = $('main'), toast = $('#toast')
@@ -137,6 +137,7 @@ function details(game) {
     (game.system==='DC'?'<p class="bios">Experimental Dreamcast · Controller stick or WASD to move. Some games have incomplete graphics or sound. No VMU or save states.</p>':'')+
     (game.system==='GBA'&&!hasReplacement('GBA')?'<p class="bios">Requires a 16 KiB Game Boy Advance BIOS file from your device.</p>':'')+
     (game.firmware?'<p class="bios">Requires an 8 KiB '+esc(game.firmware)+' firmware file from your device.</p>':'')+
+    (game.controls?'<p class="bios">'+esc(game.controls)+'</p>':'')+
     (game.compatibility?'<p class="bios">'+esc(game.compatibility)+'</p>':'')+
     (game.unavailable?'<p class="unavailable">'+esc(game.unavailable)+'</p>':'')+
     (description?'<p>'+esc(description)+reference+'</p>':'')+
@@ -234,7 +235,7 @@ async function launch(game) {
     const kind=['GBA','PS1'].includes(game.system)?game.system:game.firmware
     const bios=game.openBios?await media.cartridge(game.openBios):kind?await localFirmware(kind):undefined
     const bytes = game.source==='r2'?downloadGame(game):game.source==='demo'?demos.get(game.id):game.source==='collection'?media.cartridge(game.id).then(data=>game.system==='PS1'?new File([data],game.filename):data):transient.get(game.id)??txn(['roms'],'readonly',s=>s('roms').get(game.id))
-    await play({bytes,iso:/\.iso$/i.test(game.filename),system:game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
+    await play({bytes,iso:/\.iso$/i.test(game.filename),system:game.device==="paddle"?"a26-paddle":game.system,bios,title:game.title,id:game.id,onExit(activeMs) {
       busy=false
       const p=pref(game)
       update(game,{played:Date.now(), playCount:p.playCount+1,playtime:(p.playtime||0)+activeMs})
@@ -588,7 +589,7 @@ async function init() {
   } catch {issues.push('Could not load '+filename+'.')}
   if(library.status==='rejected')issues.push('Collection unavailable.')
   else for(const g of library.value) if(/^[a-f0-9]{64}$/.test(g.id)&&!games.has(g.id)){
-    const game={system:"NES",...g}
+    const game=controllerProfile({system:"NES",...g})
     games.set(game.id,game)
     if(game.source==='catalog'||game.source==='r2')catalog.set(game.id,game)
   }
