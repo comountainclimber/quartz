@@ -1,5 +1,28 @@
 {
   "buildCommand": "python3 scripts/production.py",
   "outputDirectory": "dist",
-  "git": { "deploymentEnabled": { "**": false, "main": true } }
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "routes": [
+    {
+      "src": "^/(?:index\\.html)?$",
+      "has": [
+        {
+          "type": "query",
+          "key": "game",
+          "value": "[a-fA-F0-9]{64}"
+        }
+      ],
+      "dest": "/api/game"
+    }
+  ],
+  "functions": {
+    "api/card.js": {
+      "includeFiles": "node_modules/@expo-google-fonts/inter/{500Medium,800ExtraBold}/*.ttf"
+    }
+  }
 }

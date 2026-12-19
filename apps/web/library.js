@@ -67,6 +67,7 @@ function shareable(game) {
   return game && (catalog.has(game.id) || demos.has(game.id) || online.has(game.id))
 }
 function setGameParam(id) {
+  document.title=id?lookup(games,id).title+' · Quartz':'Quartz'
   const url=new URL(location.href)
   if(!id&&!url.searchParams.has('game'))return
   if(id)url.searchParams.set('game',id)

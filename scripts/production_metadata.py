@@ -45,6 +45,9 @@ def main():
             row['screenSource']=row['screenSource'].replace('%20%28Sonic%20Compilation%20~%20Sonic%20Classics%29.png','.png')
         extra[key]=row
     export('metadata.json',extra)
+    # Server-rendered share pages also need fields normally loaded by the browser from R2.
+    export('preview-catalog.json',{key:{k:row[k] for k in ('title','system','year','description') if row.get(k)}
+                                   for key,row in existing.items()})
     classic=load(PRIVATE/'classics.json')
     keys='id title year publisher genre release system archive pop art artKind artRegion screenArt developer players rating votes credit description playMode'.split()
     online=[{k:r[k] for k in keys if r.get(k) is not None} for r in classic['online']]
