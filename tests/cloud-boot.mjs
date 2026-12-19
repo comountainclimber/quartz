@@ -15,6 +15,7 @@ const titles=Object.fromEntries(rows.map(g=>[g.id,g]))
 const wanted=process.argv.slice(2)
 const games=Object.keys(release.library.files).map(id=>({...titles[id],...extra[id],id})).filter(g=>wanted.includes('--all')||wanted.includes(g.title))
 assert.ok(games.length)
+for(const name of wanted)if(name!=='--all')assert.ok(games.some(g=>g.title===name),'Missing verified title: '+name)
 for(const {id,title,system,device,firmware:chip} of games.map(controllerProfile)){
  const file=await remoteGame(id,AbortSignal.timeout(180000),()=>{})
  let core
@@ -25,7 +26,7 @@ for(const {id,title,system,device,firmware:chip} of games.map(controllerProfile)
     globalThis.quartzDiscRead=(offset,len)=>data.slice(offset,offset+len)
     core=open_disc(data.length,false,firmware('PS1'),id)
   }else core=new Console(file,device==='paddle'?'a26-paddle':system,system==='GBA'?firmware(system):undefined)
-  const frames=system==='PS1'?185:system==='N64'?25:120
+  const frames=system==='PS1'||system==='N64'?240:120
   const colors=new Set()
   let samples=0
   for(let i=0;i<frames;i++){

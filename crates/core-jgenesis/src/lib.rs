@@ -1,4 +1,6 @@
 //! Cartridge-only SNES, TurboGrafx-16 and GBA sessions. No external files are read here.
+use gb_config::GameBoyInputs;
+use gb_core::api::{BootRoms, GameBoyEmulator, GameBoyEmulatorConfig};
 use gba_config::GbaInputs;
 use gba_core::api::{GameBoyAdvanceEmulator, GbaEmulatorConfig};
 use jgenesis_common::frontend::EmulatorTrait;
@@ -88,6 +90,45 @@ impl Cartridge for PcEngineEmulator {
         false
     }
 }
+// Used only for the GBC revision that fails to boot in Mizu.
+// Reuse the same jgenesis host, input polling, audio and save container.
+impl Cartridge for GameBoyEmulator {
+    const SYSTEM: System = System::Gbc;
+    fn create_game(rom: Vec<u8>, _: &[u8], storage: &mut Storage) -> Result<Self, String> {
+        let cfg = GameBoyEmulatorConfig {
+            force_dmg_mode: false,
+            force_cgb_mode: false,
+            pretend_to_be_gba: false,
+            aspect_ratio: Default::default(),
+            gb_palette: Default::default(),
+            gb_custom_palette: [(0, 0, 0); 4],
+            gbc_color_correction: Default::default(),
+            frame_blending: false,
+            audio_resampler: Default::default(),
+            audio_60hz_hack: false,
+            allow_opposing_joypad_directions: false,
+        };
+        Self::create(
+            rom,
+            BootRoms {
+                dmg: None,
+                cgb: None,
+            },
+            cfg,
+            storage,
+        )
+        .map_err(|e| e.to_string())
+    }
+    fn buttons(b: u16) -> GameBoyInputs {
+        let mut input = GameBoyInputs::default();
+        pad!(input,b,a:1,b:2,start:8);
+        input
+    }
+    fn battery(&self) -> bool {
+        false
+    }
+}
+
 impl Cartridge for GameBoyAdvanceEmulator {
     const SYSTEM: System = System::Gba;
     fn create_game(rom: Vec<u8>, bios: &[u8], storage: &mut Storage) -> Result<Self, String> {
@@ -210,6 +251,11 @@ pub fn load(rom: &[u8], system: System, bios: &[u8]) -> Result<Box<dyn Core>, St
             Storage::default(),
         )?)),
         System::Pce => Ok(Box::new(Session::<PcEngineEmulator>::new(
+            rom,
+            &[],
+            Storage::default(),
+        )?)),
+        System::Gbc => Ok(Box::new(Session::<GameBoyEmulator>::new(
             rom,
             &[],
             Storage::default(),

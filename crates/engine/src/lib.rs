@@ -31,7 +31,19 @@ impl Engine {
         use quartz_core_gb::{GameBoy, check_header};
         use quartz_core_sega::Sega;
         let kind = hint.trim_start_matches('.').to_ascii_lowercase();
+        let rom_hash: [u8; 32] = Sha256::digest(rom).into();
         let core: Box<dyn Core> = match kind.as_str() {
+            // Gremlins Unleashed hits an invalid instruction at frame 16
+            // in Mizu. Only select jgenesis for this exact cartridge.
+            "gb" | "gbc" | ""
+                if rom_hash
+                    == [
+                        224, 17, 59, 99, 39, 153, 243, 231, 45, 36, 127, 157, 254, 144, 231, 32,
+                        69, 200, 226, 89, 70, 143, 199, 41, 188, 193, 25, 179, 76, 143, 62, 209,
+                    ] =>
+            {
+                quartz_core_jgenesis::load(rom, System::Gbc, bios)?
+            }
             "a26" | "atari2600" | "a26-pal" | "a26-paddle" => {
                 let mut atari = quartz_core_atari::Atari::load(rom, kind == "a26-pal")?;
                 if kind == "a26-paddle" {
@@ -57,7 +69,7 @@ impl Engine {
         };
         Ok(Self {
             core,
-            rom_hash: Sha256::digest(rom).into(),
+            rom_hash,
             paused: false,
         })
     }

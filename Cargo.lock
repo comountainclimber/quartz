@@ -882,6 +882,8 @@ dependencies = [
 name = "quartz-core-jgenesis"
 version = "0.1.0"
 dependencies = [
+ "gb-config",
+ "gb-core",
  "gba-config",
  "gba-core",
  "jgenesis-common",

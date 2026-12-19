@@ -13,3 +13,5 @@ pce-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d
 gba-core = { path = "../../vendor/gba-core" }
 gba-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
 jgenesis-common = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+gb-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+gb-core = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
