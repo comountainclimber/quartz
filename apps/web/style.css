@@ -203,6 +203,7 @@ body { background:var(--ink); margin:0; color:var(--text); font:16px/1.5 var(--f
 
 /* Preserve the complete cover, including wide Famicom boxes. */
 #quartz .grid:has(.box) .cover {aspect-ratio: .71; border-radius:9px}
+#quartz section:has(a[href="#homebrew"]) .shelf .cover.box {aspect-ratio:1}
 #quartz .cover.box {object-fit:contain; background:#161921; image-rendering:auto}
 #quartz .tile img.box {height:auto;box-shadow:0 2px 9px #0004}
 #quartz .tile small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -386,7 +387,8 @@ body:has(#quartz dialog[open]) {overflow:hidden}
  #quartz .row.top {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
  #quartz .row.top .search {grid-column:1/-1}
  #quartz .row [data-shuffle] {padding:0 2px;font-size:13px;gap:5px}
- #quartz .row:has([data-shuffle]):not(.top) a {display:none}
+ #quartz .row:has([data-shuffle]):not(.top) a {font-size:13px}
+ #quartz .row:has(a) [data-shuffle] {font-size:0;gap:0;min-width:36px}
  #quartz .row.top h1 {font-size:26px}
  #quartz .machines,#quartz .tracks,#quartz .groups {gap:10px}
  #quartz .machines button {flex-basis:134px}

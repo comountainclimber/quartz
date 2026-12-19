@@ -49,7 +49,10 @@ def main():
     if current.exists() and (DEST/'library.json').exists():
         live=load(DEST/'library.json')['files']
         for key,row in load(current).items():
-            if key in live and row.get('title') and row.get('system'):
+            if key in live and row.get('homebrew'):
+                # Preserve reviewed editions, artwork and WASM frame selections.
+                extra[key]=row
+            elif key in live and row.get('title') and row.get('system'):
                 extra.setdefault(key,row)
     # Raw GitHub serves symlinks as text. Only substitute the exact pinned
     # URLs whose targets were checked against the same revision's Git tree.

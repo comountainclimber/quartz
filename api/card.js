@@ -31,6 +31,9 @@ async function fetchArt(url){
 
 async function cover(game){
   if(game.source==='demo')return loadImage(process.cwd()+'/apps/web/art/originals/'+game.slug+'.png')
+  if(game.homebrew&&artwork(game.imageSource)?.startsWith('./art/homebrew/')){
+    return loadImage(process.cwd()+'/apps/web/'+game.imageSource)
+  }
   for(const url of sources(game)){
     try{
       const response=await fetchArt(url)

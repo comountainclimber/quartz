@@ -25,7 +25,7 @@
       "includeFiles": "{production/*.json,apps/web/index.html}"
     },
     "api/card.js": {
-      "includeFiles": "{production/*.json,apps/web/art/originals/*.png,node_modules/@expo-google-fonts/inter/*/*.ttf,node_modules/@napi-rs/canvas-linux-x64-gnu/*.node}"
+      "includeFiles": "{production/*.json,apps/web/art/originals/*.png,apps/web/art/homebrew/*.webp,node_modules/@expo-google-fonts/inter/*/*.ttf,node_modules/@napi-rs/canvas-linux-x64-gnu/*.node}"
     }
   }
 }
