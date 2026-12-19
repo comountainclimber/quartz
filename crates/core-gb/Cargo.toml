@@ -1,0 +1,9 @@
+[package]
+name = "quartz-core-gb"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quartz-core-api = { path = "../core-api" }
+mizu-core = { path = "vendor/mizu-core" }

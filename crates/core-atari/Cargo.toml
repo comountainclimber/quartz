@@ -1,0 +1,10 @@
+[package]
+name = "quartz-core-atari"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quartz-core-api = { path = "../core-api" }
+emu198x-common-atari-2600 = "=0.53.3"
+serde_json = { version = "1", features = ["float_roundtrip"] }

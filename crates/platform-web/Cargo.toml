@@ -1,0 +1,21 @@
+[package]
+name = "quartz-platform-web"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quartz-core-disc = { path = "../core-disc" }
+sha2 = "0.10"
+quartz-engine = { path = "../engine" }
+quartz-input = { path = "../input" }
+wasm-bindgen = "0.2"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies.serde]
+version="1"
+features=["derive"]
+[dependencies.serde_json]
+version="1"

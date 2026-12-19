@@ -1,0 +1,15 @@
+[package]
+name = "quartz-core-jgenesis"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quartz-core-api = { path = "../core-api" }
+quartz-core-sega = { path = "../core-sega" }
+snes-core = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+pce-core = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+pce-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+gba-core = { path = "../../vendor/gba-core" }
+gba-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+jgenesis-common = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }

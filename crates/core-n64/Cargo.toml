@@ -1,0 +1,9 @@
+[package]
+name = "quartz-core-n64"
+edition.workspace = true
+version.workspace = true
+rust-version = "1.96"
+
+[dependencies]
+quartz-core-api = { path = "../core-api" }
+rustyn64-core = { path = "../../vendor/rustyn64/crates/rustyn64-core", features = ["fast-exec"] }

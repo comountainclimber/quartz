@@ -32,7 +32,35 @@ applies rounding and credits across shared usage. The reserve may exceed the
 actual incremental invoice amount. No other bucket's activity enters either
 calculation.
 
-## Testing a split release without publishing
+## Production and local playback
+
+A push or merge to main builds the static site with `python3 scripts/production.py`.
+Vercel serves only `dist/`. Preview branches are disabled. The public library
+uses anonymous byte ranges from the Quartz R2 bucket. The local preview reads
+the same titles from the loopback server. Both paths use the same player.
+
+After Rust changes, install the wasm32-unknown-unknown target and the
+wasm-bindgen CLI version pinned by Cargo.lock. Fetch the locked dependencies
+and run `sh scripts/build-runtime.sh`. This updates both the local preview and
+the checked-in release WASM and bindings. Commit the runtime and notices with
+the Rust changes. Vercel copies those files without invoking Cargo.
+
+With the staged packages available locally, refresh the index of verified
+objects and exercise startup before publishing.
+
+```sh
+python3 scripts/release_games.py target/r2-library-v1 target/r2-small-v1 --write
+python3 scripts/production.py
+FRAMES=120 node tests/boot-staged.mjs target/r2-library-v1 target/r2-small-v1
+```
+
+After deployment, compare the public files with the release inventory using
+`node tests/release.cjs https://quartz-pearl-three.vercel.app/ production-inventory.json`.
+Verify controls and gameplay separately. The browser uses GBA and PlayStation
+replacement firmware by default. The SNES core accepts a user-selected
+8 KiB DSP file for each requested chip.
+
+## Testing the demo-only split release without publishing
 
 From the Quartz root, with Playwright and Chrome available, run
 

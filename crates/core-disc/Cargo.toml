@@ -1,0 +1,12 @@
+[package]
+name = "quartz-core-disc"
+edition.workspace = true
+version.workspace = true
+rust-version = "1.96"
+
+[dependencies]
+quartz-core-api = { path = "../core-api" }
+ps1-core = { git = "https://github.com/CodingChar/RS1Emulator.git", rev = "4ff29f9547cba59dca22a2bc1400c72d06f4c040" }
+orange-core = { git = "https://github.com/0x000NULL/orange.git", rev = "8c90b00dde09bbe78b098c91d039c6f89ec27fa9" }
+orange-sw = { git = "https://github.com/0x000NULL/orange.git", rev = "8c90b00dde09bbe78b098c91d039c6f89ec27fa9" }
+chd = "0.3.4"

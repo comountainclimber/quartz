@@ -1,0 +1,13 @@
+[workspace]
+exclude = ["vendor/rustyn64", "vendor/gba-core"]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+rust-version = "1.88"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

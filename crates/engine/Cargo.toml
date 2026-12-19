@@ -1,0 +1,17 @@
+[package]
+name = "quartz-engine"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quartz-core-api = { path = "../core-api" }
+quartz-core-nes = { path = "../core-nes" }
+sha2 = "0.10"
+quartz-core-gb = { path = "../core-gb" }
+quartz-core-sega = { path = "../core-sega" }
+quartz-core-jgenesis = { path = "../core-jgenesis" }
+quartz-core-atari = { path = "../core-atari" }
+
+quartz-core-n64 = { path = "../core-n64" }
+quartz-core-disc = { path = "../core-disc" }

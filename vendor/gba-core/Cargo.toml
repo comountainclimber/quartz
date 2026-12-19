@@ -1,0 +1,22 @@
+[package]
+name = "gba-core"
+version = "0.13.1"
+edition = "2024"
+publish = false
+license = "GPL-3.0-only"
+repository = "https://github.com/jsgroth/jgenesis/tree/017516c5d41f5efdb0fe0ecc152687150f96b8ca/backend/gba-core"
+
+[dependencies]
+bincode = { version = "2", features = ["derive"] }
+crc = "3"
+log = "0.4"
+thiserror = "2"
+dsp = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+jgenesis-common = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+jgenesis-proc-macros = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+arm7tdmi-emu = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+gba-config = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+gb-core = { git = "https://github.com/jsgroth/jgenesis.git", rev = "017516c5d41f5efdb0fe0ecc152687150f96b8ca" }
+
+[dev-dependencies]
+rand = "0.10"

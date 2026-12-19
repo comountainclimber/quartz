@@ -1,0 +1,8 @@
+[package]
+name = "quartz-input"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quartz-core-api = { path = "../core-api" }
