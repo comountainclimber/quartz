@@ -31,23 +31,49 @@ Quartz also loads [MAME 2003 Plus, Mupen64Plus-Next and Snes9x](apps/web/compat/
 
 ## Ten classics on ten systems
 
-**Click a cover to play.** Choose a title in the table for game details and disc options. Final Fantasy VII downloads one disc at a time (up to 460 MiB).
+**Click a cover to play** or the title below it for game details and disc options. Final Fantasy VII downloads one disc at a time (up to 460 MiB).
 
-<p align="center">
-  <a href="https://quartz-pearl-three.vercel.app/?game=e7eea30acadb72c9bb9b33ef80f6bd516eb7689994ac695648fcaec1438e78ec&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/MAME/98a416763471b2325914712aec42b9fe7cf5d37b/Named_Boxarts/Pac-Man%20%28Midway%29.png" alt="Play Pac-Man on Arcade"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=1ddc4b429490e298c05fa70389034107c0cb50f671c7c1baaa3f228224afc2e9&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/29607117d7dd3a0d42273dc5599ad5982cf5eb91/Named_Boxarts/Super%20Mario%20Bros.%203%20%28USA%29%20%28Rev%201%29.png" alt="Play Super Mario Bros. 3 on NES"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=568e5e9557c4c1ef67305fcda429ce503149144e80de6f9aba80e709a8fcde66&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/cdae3026b7499b36c0162b394a1ec2ef28b82705/Named_Boxarts/Sonic%20The%20Hedgehog%202%20%28World%29%20%28Rev%20B%29.png" alt="Play Sonic the Hedgehog 2 on Genesis"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=0838e531fe22c077528febe14cb3ff7c492f1f5fa8de354192bdff7137c27f5b&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/3298e21ecddfba90a589180f81ea242d2a90d7bb/Named_Boxarts/Super%20Mario%20World%20%28USA%29.png" alt="Play Super Mario World on SNES"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=2cdcec8a9f0cb6e36337f3ee39d8ad105dc8afa6ba1c02d466e8f5b771f9a162&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/ff0badea277f2d2d15e9008b04f1a0fd6abc40a3/Named_Boxarts/GoldenEye%20007%20%28USA%29.png" alt="Play GoldenEye 007 on Nintendo 64"></a>
-</p>
+<table>
+  <tr>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=e7eea30acadb72c9bb9b33ef80f6bd516eb7689994ac695648fcaec1438e78ec&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/MAME/98a416763471b2325914712aec42b9fe7cf5d37b/Named_Boxarts/Pac-Man%20%28Midway%29.png" alt="Play Pac-Man on Arcade"></a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=1ddc4b429490e298c05fa70389034107c0cb50f671c7c1baaa3f228224afc2e9&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/29607117d7dd3a0d42273dc5599ad5982cf5eb91/Named_Boxarts/Super%20Mario%20Bros.%203%20%28USA%29%20%28Rev%201%29.png" alt="Play Super Mario Bros. 3 on NES"></a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=568e5e9557c4c1ef67305fcda429ce503149144e80de6f9aba80e709a8fcde66&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/cdae3026b7499b36c0162b394a1ec2ef28b82705/Named_Boxarts/Sonic%20The%20Hedgehog%202%20%28World%29%20%28Rev%20B%29.png" alt="Play Sonic the Hedgehog 2 on Genesis"></a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=e7eea30acadb72c9bb9b33ef80f6bd516eb7689994ac695648fcaec1438e78ec">Pac-Man · Arcade</a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=1ddc4b429490e298c05fa70389034107c0cb50f671c7c1baaa3f228224afc2e9">Super Mario Bros. 3 · NES</a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=568e5e9557c4c1ef67305fcda429ce503149144e80de6f9aba80e709a8fcde66">Sonic the Hedgehog 2 · Genesis</a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=0838e531fe22c077528febe14cb3ff7c492f1f5fa8de354192bdff7137c27f5b&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/3298e21ecddfba90a589180f81ea242d2a90d7bb/Named_Boxarts/Super%20Mario%20World%20%28USA%29.png" alt="Play Super Mario World on SNES"></a></td>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=2cdcec8a9f0cb6e36337f3ee39d8ad105dc8afa6ba1c02d466e8f5b771f9a162&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/ff0badea277f2d2d15e9008b04f1a0fd6abc40a3/Named_Boxarts/GoldenEye%20007%20%28USA%29.png" alt="Play GoldenEye 007 on Nintendo 64"></a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=0838e531fe22c077528febe14cb3ff7c492f1f5fa8de354192bdff7137c27f5b">Super Mario World · SNES</a></td>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=2cdcec8a9f0cb6e36337f3ee39d8ad105dc8afa6ba1c02d466e8f5b771f9a162">GoldenEye 007 · N64</a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=0d6535aef23969c7e5af2b077acaddb4a445b3d0df7bf34c8acef07b51b015c3&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/f033af49af2d9761d6821aff479bb0ba5feea5e3/Named_Boxarts/Tetris%20%28World%29%20%28Rev%201%29.png" alt="Play Tetris on Game Boy"></a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=457a14f5de9f22f23bab3d1b0e811d21c77e3617c164087271f952e6b2f8d110&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/NEC_-_PC_Engine_-_TurboGrafx_16/33cbdb64bd99347ea47a5390584214f18d772b1f/Named_Boxarts/Bonk%27s%20Adventure%20%28USA%29.png" alt="Play Bonk's Adventure on TurboGrafx-16"></a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=5dee5816ed9b46cfc4a2d94f275e555dd3c5080eca00ded975a41a881a6d4c06&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/6703a6c4eb38eb9f225abc3c09a012929ebf468f/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Link%27s%20Awakening%20DX%20%28USA%2C%20Europe%29%20%28Rev%202%29%20%28SGB%20Enhanced%29%20%28GB%20Compatible%29.png" alt="Play The Legend of Zelda: Link’s Awakening DX on Game Boy Color"></a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=0d6535aef23969c7e5af2b077acaddb4a445b3d0df7bf34c8acef07b51b015c3">Tetris · GB</a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=457a14f5de9f22f23bab3d1b0e811d21c77e3617c164087271f952e6b2f8d110">Bonk's Adventure · TG-16</a></td>
+    <td align="center" colspan="2" width="33%"><a href="https://quartz-pearl-three.vercel.app/?game=5dee5816ed9b46cfc4a2d94f275e555dd3c5080eca00ded975a41a881a6d4c06">Link’s Awakening DX · GBC</a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=5b528a3d562d64e21fff7138e583c8ae33a93667e29f7e91a8defba5e173740e&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/884cb73f9df889413c97366484ccfc84dade9875/Named_Boxarts/Final%20Fantasy%20VII%20%28USA%29%20%28Disc%201%29.png" alt="Play Final Fantasy VII on PlayStation"></a></td>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=a56ce3d7f8f3f4f4d0468d421fff5dd3ee3aec99a58244377e43aae769dc3fe8&amp;play=1"><img height="156" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/23b8665408e767fd3220bfb83fd5ad8dfe1a9aa1/Named_Boxarts/Metroid%20Fusion%20%28USA%29.png" alt="Play Metroid Fusion on Game Boy Advance"></a></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=5b528a3d562d64e21fff7138e583c8ae33a93667e29f7e91a8defba5e173740e">Final Fantasy VII · PS1</a></td>
+    <td align="center" colspan="3" width="50%"><a href="https://quartz-pearl-three.vercel.app/?game=a56ce3d7f8f3f4f4d0468d421fff5dd3ee3aec99a58244377e43aae769dc3fe8">Metroid Fusion · GBA</a></td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="https://quartz-pearl-three.vercel.app/?game=0d6535aef23969c7e5af2b077acaddb4a445b3d0df7bf34c8acef07b51b015c3&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/f033af49af2d9761d6821aff479bb0ba5feea5e3/Named_Boxarts/Tetris%20%28World%29%20%28Rev%201%29.png" alt="Play Tetris on Game Boy"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=457a14f5de9f22f23bab3d1b0e811d21c77e3617c164087271f952e6b2f8d110&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/NEC_-_PC_Engine_-_TurboGrafx_16/33cbdb64bd99347ea47a5390584214f18d772b1f/Named_Boxarts/Bonk%27s%20Adventure%20%28USA%29.png" alt="Play Bonk's Adventure on TurboGrafx-16"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=5dee5816ed9b46cfc4a2d94f275e555dd3c5080eca00ded975a41a881a6d4c06&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/6703a6c4eb38eb9f225abc3c09a012929ebf468f/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Link%27s%20Awakening%20DX%20%28USA%2C%20Europe%29%20%28Rev%202%29%20%28SGB%20Enhanced%29%20%28GB%20Compatible%29.png" alt="Play The Legend of Zelda: Link’s Awakening DX on Game Boy Color"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=5b528a3d562d64e21fff7138e583c8ae33a93667e29f7e91a8defba5e173740e&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/884cb73f9df889413c97366484ccfc84dade9875/Named_Boxarts/Final%20Fantasy%20VII%20%28USA%29%20%28Disc%201%29.png" alt="Play Final Fantasy VII on PlayStation"></a>
-  <a href="https://quartz-pearl-three.vercel.app/?game=a56ce3d7f8f3f4f4d0468d421fff5dd3ee3aec99a58244377e43aae769dc3fe8&amp;play=1"><img height="146" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/23b8665408e767fd3220bfb83fd5ad8dfe1a9aa1/Named_Boxarts/Metroid%20Fusion%20%28USA%29.png" alt="Play Metroid Fusion on Game Boy Advance"></a>
-</p>
+<details>
+<summary>First challenges for all ten games</summary>
 
 | Game | System | First challenge |
 | --- | --- | --- |
@@ -61,6 +87,8 @@ Quartz also loads [MAME 2003 Plus, Mupen64Plus-Next and Snes9x](apps/web/compat/
 | [The Legend of Zelda: Link’s Awakening DX](https://quartz-pearl-three.vercel.app/?game=5dee5816ed9b46cfc4a2d94f275e555dd3c5080eca00ded975a41a881a6d4c06) | Game Boy Color | Find the sword on Toronbo Shores. |
 | [Final Fantasy VII](https://quartz-pearl-three.vercel.app/?game=5b528a3d562d64e21fff7138e583c8ae33a93667e29f7e91a8defba5e173740e) | PlayStation | Escape the first reactor before the timer runs out. |
 | [Metroid Fusion](https://quartz-pearl-three.vercel.app/?game=a56ce3d7f8f3f4f4d0468d421fff5dd3ee3aec99a58244377e43aae769dc3fe8) | Game Boy Advance | Defeat Arachnus and recover the Morph Ball. |
+
+</details>
 
 ## Controller gallery
 
