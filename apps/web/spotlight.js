@@ -1,3 +1,4 @@
+import release from './public-media.js'
 import { artwork, draw } from './art/posters.js'
 // Exact editions, in an order that alternates systems. Only show matches from
 // the connected catalog. Reading the spotlight never requests a cartridge.
@@ -53,6 +54,7 @@ export function spotlight(root,picks,actions,blocked){
     img.alt=''
     img.className='scene'
     if(game.title==='Super Mario World')img.style.objectPosition='50% 30%'
+    if(game.title==='OutRun')img.style.objectPosition='50% 85%'
     if(game.screen){
       img.onerror=()=>{img.onerror=null;img.src='./_local/cover/'+game.id;img.classList.add('jacket')}
       img.src='./_local/screen/'+game.id
@@ -60,13 +62,13 @@ export function spotlight(root,picks,actions,blocked){
     }
     img.fetchPriority=game.id===current?'high':'low'
     const picture=async()=>{
-      for(const source of [game.screenSource,game.imageSource]){
-        const url=artwork(source)
+      const cover=artwork(game.imageSource)
+      for(const url of [release.spotlight?.[game.id],artwork(game.screenSource),cover]){
         if(!url)continue
         img.src=url
         try{
           await img.decode()
-          if(source===game.imageSource)img.classList.add('jacket')
+          if(url===cover)img.classList.add('jacket')
           return img
         }catch{}
       }

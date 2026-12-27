@@ -17,6 +17,8 @@ const app=process.env.QUARTZ_URL||'https://quartz-app.invalid/'
         return files[key]?r.fulfill({path:'dist/'+key}):r.abort()
       })
     }
+    // A thumbnail host outage must not turn any slide into a cover or placeholder.
+    await p.route('**/Named_Snaps/**',route=>route.abort())
     await p.goto(app,{waitUntil:'domcontentloaded'})
     const hero=p.locator('.spotlight')
     const title=()=>hero.locator('h1').innerText()
@@ -27,8 +29,10 @@ const app=process.env.QUARTZ_URL||'https://quartz-app.invalid/'
     const titles=new Set()
     for(let i=0;i<16;i++){
       const current=await title()
-      const dimensions=await hero.locator('.scene').evaluate(img=>[img.naturalWidth,img.naturalHeight,img.src?.includes('Named_Snaps')])
-      assert.ok(dimensions[0]>80&&dimensions[1]>80&&dimensions[2],current+JSON.stringify(dimensions))
+      const id=await hero.locator('[data-info]').getAttribute('data-info')
+      const [width,height,src]=await hero.locator('.scene').evaluate(img=>[img.naturalWidth,img.naturalHeight,img.currentSrc])
+      assert.equal(src,new URL('art/spotlight/'+id+'.png',app).href,current)
+      assert.ok(width>80&&height>80,current+' screenshot failed to decode')
       titles.add(current)
       for(const width of [1280,375,768,320]){
         await p.setViewportSize({width,height:860})
@@ -43,6 +47,7 @@ const app=process.env.QUARTZ_URL||'https://quartz-app.invalid/'
     }
     assert.equal(await title(),first)
     assert.equal(titles.size,16)
+    await p.unroute('**/Named_Snaps/**')
     console.log('All 16 decoded screenshots, next and wraparound',errors.slice(0,4))
     await p.setViewportSize({width:1280,height:860})
     await hero.locator('[data-info]').click()
