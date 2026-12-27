@@ -21,6 +21,15 @@ def build():
         if not set(library['files']) <= set(json.loads((src/'metadata.json').read_text())):
             raise ValueError('Unknown game in release')
         meta=json.loads((src/'metadata.json').read_text())
+        # Ship the carousel screenshots with the app. Keep their pinned
+        # source links in metadata for attribution and fallback.
+        config['spotlight']={}
+        for shot in sorted((WEB/'art/spotlight').glob('*.png')):
+            if not re.fullmatch('[a-f0-9]{64}',shot.stem) or not meta.get(shot.stem,{}).get('screenSource'):
+                raise ValueError('Unknown spotlight screenshot '+shot.name)
+            name='art/spotlight/'+shot.name
+            copy(shot,name)
+            config['spotlight'][shot.stem]='./'+name
         extra=set()
         for key in library['files']:
             if meta[key].get('homebrew'):
@@ -62,7 +71,7 @@ def build():
     # Cache only the application, native metadata, and the public demo set.
     offline=sorted(key for key in expected if key.endswith(('.js','.wasm','.css','.webmanifest'))
         or key in ('index.html','brand/monolith.svg','art/orbit.png','art/orbit-word.png',config['metadata'])
-        or key.startswith(('icon-','art/originals/')))
+        or key.startswith(('icon-','art/originals/','art/spotlight/')))
     offline=[key for key in offline if not key.startswith('compat/')]
     offline.extend(config['origin']+'/'+config['objects'][key] for key in ('Orbit.nes','Pulse.gb','Pulse.gbc','catalog.json'))
     version=hashlib.sha256()
